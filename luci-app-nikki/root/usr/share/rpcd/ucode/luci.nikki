@@ -2,8 +2,10 @@
 
 'use strict';
 
-import { access, popen, writefile } from 'fs';
+import { access, popen, readfile, writefile } from 'fs';
 import { get_users, get_groups, get_cgroups, load_profile, shellquote } from '/etc/nikki/ucode/include.uc';
+
+const tasks = ['update_dashboard', 'update_china_ip'];
 
 const methods = {
 	version: {
@@ -24,7 +26,7 @@ const methods = {
 				}
 			}
 			let core = '';
-			process = popen('mihomo -v | grep Mihomo | cut -d " " -f 3');
+			process = popen('concord --version');
 			if (process) {
 				core = trim(process.read('all'));
 				process.close();
@@ -73,24 +75,46 @@ const methods = {
 			const body = req.args?.body;
 
 			const profile = load_profile();
+			// concord serves the api over plain http only
 			const api_listen = profile['external-controller'];
-			const api_tls_listen = profile['external-controller-tls'];
 			const api_secret = profile['secret'];
-			if (!api_listen && !api_tls_listen) {
+			if (!api_listen) {
 				return result;
 			}
 
-			const protocol = api_tls_listen ? 'https' : 'http';
+			const url = api_listen + path;
 
-			const url = (api_tls_listen ?? api_listen) + path;
-
-			const process = popen(`curl --proto-default ${shellquote(protocol)} --insecure --request ${shellquote(method)} --oauth2-bearer ${shellquote(api_secret)} --url-query ${shellquote(query)} --data ${shellquote(body)} ${shellquote(url)}`);
+			const process = popen(`curl --proto-default http --request ${shellquote(method)} --oauth2-bearer ${shellquote(api_secret)} --url-query ${shellquote(query)} --data ${shellquote(body)} ${shellquote(url)}`);
 			if (process) {
 				result = json(process);
 				process.close();
 			}
 
 			return result;
+		}
+	},
+	run_task: {
+		args: { task: 'task' },
+		call: function(req) {
+			const task = req.args?.task;
+			if (index(tasks, task) < 0) {
+				return { success: false };
+			}
+			// downloads outlast the rpc timeout, so run in the background and let the page poll
+			system(['mkdir', '-p', '/var/run/nikki']);
+			writefile(`/var/run/nikki/${task}.status`, 'running\n');
+			const success = system(`/etc/init.d/nikki ${task} < /dev/null > /dev/null 2>&1 &`) == 0;
+			return { success: success };
+		}
+	},
+	task_status: {
+		args: { task: 'task' },
+		call: function(req) {
+			const task = req.args?.task;
+			if (index(tasks, task) < 0) {
+				return { status: '' };
+			}
+			return { status: trim(readfile(`/var/run/nikki/${task}.status`) ?? '') };
 		}
 	},
 	get_identifiers: {

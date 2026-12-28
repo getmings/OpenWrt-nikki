@@ -176,6 +176,25 @@ return view.extend({
         o = s.taboption('bypass', form.Flag, 'bypass_china_mainland_ip6', _('Bypass China Mainland IP6'));
         o.rmempty = false;
 
+        o = s.taboption('bypass', form.Value, 'china_ip_url', _('China IP List Url'));
+        o.rmempty = false;
+        o.value('https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list', 'MetaCubeX');
+
+        o = s.taboption('bypass', form.Flag, 'china_ip_update', _('Scheduled China IP Update'));
+        o.rmempty = false;
+
+        o = s.taboption('bypass', form.Value, 'china_ip_update_cron', _('China IP Update Cron'));
+        o.retain = true;
+        o.rmempty = false;
+        o.depends('china_ip_update', '1');
+
+        o = s.taboption('bypass', form.Button, '_update_china_ip', _('China IP List'));
+        o.inputstyle = 'positive';
+        o.inputtitle = _('Update Now');
+        o.onclick = function () {
+            return nikki.updateChinaIP();
+        };
+
         o = s.taboption('bypass', form.Value, 'proxy_tcp_dport', _('Destination TCP Port to Proxy'));
         o.rmempty = false;
         o.value('0-65535', _('All Port'));

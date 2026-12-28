@@ -4,6 +4,7 @@ table inet nikki {
 	set china_ip6 {
 		type ipv6_addr
 		flags interval
+		auto-merge
 		elements = {
 			2001:250::/30,
 			2001:254::/33,

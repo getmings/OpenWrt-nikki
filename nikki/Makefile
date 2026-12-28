@@ -1,8 +1,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nikki
-PKG_VERSION:=2026.12.12
-PKG_RELEASE:=1
+PKG_VERSION:=2026.12.28
+PKG_RELEASE:=2
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -12,14 +12,16 @@ include $(INCLUDE_DIR)/package.mk
 define Package/nikki
   SECTION:=net
   CATEGORY:=Network
-  TITLE:=Transparent Proxy with Mihomo on OpenWrt.
+  TITLE:=Transparent Proxy with Concord on OpenWrt.
   URL:=https://github.com/nikkinikki-org
-  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +mihomo
+  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip +concord
 endef
 
 define Package/nikki/conffiles
 /etc/config/nikki
 /etc/nikki/mixin.yaml
+/etc/nikki/nftables/geoip_cn.nft
+/etc/nikki/nftables/geoip6_cn.nft
 endef
 
 define Package/nikki/install
@@ -43,6 +45,9 @@ define Package/nikki/install
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/include.sh $(1)/etc/nikki/scripts/include.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/firewall_include.sh $(1)/etc/nikki/scripts/firewall_include.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/debug.sh $(1)/etc/nikki/scripts/debug.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/download.sh $(1)/etc/nikki/scripts/download.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_dashboard.sh $(1)/etc/nikki/scripts/update_dashboard.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_china_ip.sh $(1)/etc/nikki/scripts/update_china_ip.sh
 
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip_cn.nft $(1)/etc/nikki/nftables/geoip_cn.nft
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip6_cn.nft $(1)/etc/nikki/nftables/geoip6_cn.nft

@@ -35,7 +35,7 @@ return view.extend({
 
         let m, s, o;
 
-        m = new form.Map('nikki', _('Nikki'), `${_('Transparent Proxy with Mihomo on OpenWrt.')} <a href="https://github.com/nikkinikki-org/OpenWrt-nikki/wiki" target="_blank">${_('How To Use')}</a>`);
+        m = new form.Map('nikki', _('Nikki'), `${_('Transparent Proxy with Concord on OpenWrt.')} <a href="https://github.com/nikkinikki-org/OpenWrt-nikki/wiki" target="_blank">${_('How To Use')}</a>`);
 
         s = m.section(form.TableSection, 'status', _('Status'));
         s.anonymous = true;
@@ -104,7 +104,7 @@ return view.extend({
         };
 
         for (const subscription of subscriptions) {
-            o.value('subscription:' + subscription['.name'], _('Subscription:') + subscription['.name']);
+            o.value('subscription:' + subscription['.name'], _('Subscription:') + (subscription.name || subscription['.name']));
         };
 
         o = s.option(form.Value, 'start_delay', _('Start Delay'));
@@ -170,35 +170,15 @@ return view.extend({
         o = s.taboption('rlimit', form.Value, 'rlimit_nofile_hard', _('Number of Open Files Hard Limit'));
         o.datatype = 'uinteger';
 
-        s.tab('environment_variable', _('Environment Variable Config'));
+        s.tab('performance', _('Performance Config'));
 
-        o = s.taboption('environment_variable', form.Value, 'env_go_max_procs', 'GOMAXPROCS');
-        o.datatype = 'uinteger';
+        o = s.taboption('performance', form.Value, 'env_tokio_worker_threads', _('Worker Threads'));
+        o.datatype = 'and(uinteger,min(1))';
+        o.placeholder = _('One per CPU core');
+
+        o = s.taboption('performance', form.Value, 'memory_limit', _('Memory Limit (MiB)'), _('Connections are closed when the core runs short of memory'));
+        o.datatype = 'and(uinteger,min(16))';
         o.placeholder = _('Unlimited');
-
-        o = s.taboption('environment_variable', form.Value, 'env_go_mem_limit', 'GOMEMLIMIT');
-        o.datatype = 'uinteger';
-        o.placeholder = _('Unlimited');
-
-        o = s.taboption('environment_variable', form.DynamicList, 'env_safe_paths', _('Safe Paths'));
-        o.load = function (section_id) {
-            return this.super('load', section_id)?.split(':');
-        };
-        o.write = function (section_id, formvalue) {
-            this.super('write', section_id, formvalue?.join(':'));
-        };
-
-        o = s.taboption('environment_variable', form.Flag, 'env_disable_loopback_detector', _('Disable Loopback Detector'));
-        o.rmempty = false;
-
-        o = s.taboption('environment_variable', form.Flag, 'env_disable_quic_go_gso', _('Disable GSO of quic-go'));
-        o.rmempty = false;
-
-        o = s.taboption('environment_variable', form.Flag, 'env_disable_quic_go_ecn', _('Disable ECN of quic-go'));
-        o.rmempty = false;
-
-        o = s.taboption('environment_variable', form.Flag, 'env_skip_system_ipv6_check', _('Skip System IPv6 Check'));
-        o.rmempty = false;
 
         return m.render();
     }

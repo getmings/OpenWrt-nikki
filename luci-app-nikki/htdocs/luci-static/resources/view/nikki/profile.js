@@ -11,7 +11,7 @@ return view.extend({
         ]);
     },
     render: function (data) {
-        let m, s, o, so;
+        let m, s, o;
 
         m = new form.Map('nikki');
 
@@ -27,9 +27,13 @@ return view.extend({
 
         s = m.section(form.GridSection, 'subscription', _('Subscription'));
         s.addremove = true;
-        s.anonymous = false;
+        s.anonymous = true;
         s.sortable = true;
         s.modaltitle = _('Edit Subscription');
+        const addSubscription = s.handleAdd;
+        s.handleAdd = function (ev) {
+            return addSubscription.call(this, ev, `sub_${Date.now().toString(36)}`);
+        };
         s.handleRemove = function (section_id, ev) {
             for (const header of uci.sections('nikki', 'subscription_header')) {
                 if (header.subscription === section_id) {
@@ -37,6 +41,12 @@ return view.extend({
                 }
             }
             return this.super('handleRemove', [section_id, ev]);
+        };
+
+        o = s.option(form.Value, 'name', _('Subscription Name'));
+        o.rmempty = false;
+        o.cfgvalue = function (section_id) {
+            return uci.get('nikki', section_id, 'name') || section_id;
         };
 
         o = s.option(form.Value, 'used', _('Used'));
@@ -54,10 +64,8 @@ return view.extend({
         o.optional = true;
         o.readonly = true;
 
-        o = s.option(form.Value, 'update', _('Update At'));
+        o = s.option(form.DummyValue, 'update', _('Update At'));
         o.modalonly = false;
-        o.optional = true;
-        o.readonly = true;
 
         o = s.option(form.Button, 'update_subscription');
         o.editable = true;
@@ -89,36 +97,6 @@ return view.extend({
         o.rmempty = false;
         o.value('remote', _('Remote'));
         o.value('local', _('Local'));
-
-        o = s.option(form.SectionValue, '_headers', form.TableSection, 'subscription_header', _('Headers'));
-        o.modalonly = true;
-        o.subsection.addremove = true;
-        o.subsection.anonymous = true;
-        o.subsection.sortable = true;
-        o.subsection.filter = function (section_id) {
-            const subscription = uci.get('nikki', section_id, 'subscription');
-            return !subscription || subscription === this.parentoption.section.section;
-        };
-        o.parse = function (section_id) {
-            for (const header_section of this.subsection.cfgsections()) {
-                uci.set('nikki', header_section, 'subscription', section_id);
-            }
-            return this.subsection.parse(section_id);
-        };
-
-        so = o.subsection.option(form.Value, 'name', _('Header Name'));
-        so.rmempty = false;
-
-        so = o.subsection.option(form.Value, 'value', _('Header Value'));
-        so.rmempty = false;
-
-        so = o.subsection.option(form.Flag, 'for_info', _('Use for Subscription Info'));
-        so.default = '1';
-        so.rmempty = false;
-
-        so = o.subsection.option(form.Flag, 'for_content', _('Use for Subscription Content'));
-        so.default = '1';
-        so.rmempty = false;
 
         return m.render();
     }

@@ -19,6 +19,7 @@ CORE_LOG_PATH="$LOG_DIR/core.log"
 # temp
 TEMP_DIR="/var/run/nikki"
 PID_FILE_PATH="$TEMP_DIR/nikki.pid"
+CORE_LOG_OFFSET_PATH="$TEMP_DIR/core_log.offset"
 STARTED_FLAG_PATH="$TEMP_DIR/started.flag"
 HIJACKED_FLAG_PATH="$TEMP_DIR/hijacked.flag"
 BRIDGE_NF_CALL_IPTABLES_FLAG_PATH="$TEMP_DIR/bridge_nf_call_iptables.flag"
@@ -34,6 +35,8 @@ HIJACK_UT="$UCODE_DIR/hijack.ut"
 SH_DIR="$HOME_DIR/scripts"
 INCLUDE_SH="$SH_DIR/include.sh"
 FIREWALL_INCLUDE_SH="$SH_DIR/firewall_include.sh"
+UPDATE_DASHBOARD_SH="$SH_DIR/update_dashboard.sh"
+UPDATE_CHINA_IP_SH="$SH_DIR/update_china_ip.sh"
 
 # nftables
 NFT_DIR="$HOME_DIR/nftables"
