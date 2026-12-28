@@ -29,9 +29,11 @@ uname -a
 \`\`\`
 `
 if [ -x "/bin/opkg" ]; then
+	opkg list-installed "concord"
 	opkg list-installed "nikki"
 	opkg list-installed "luci-app-nikki"
 elif [ -x "/usr/bin/apk" ]; then
+	apk list -I "concord"
 	apk list -I "nikki"
 	apk list -I "luci-app-nikki"
 fi

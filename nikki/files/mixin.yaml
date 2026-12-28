@@ -1,13 +1,12 @@
 # Mixin File
-# You can set any mihomo profile's config at here, it will mixin to the profile.
+# You can set any Clash profile's config at here, it will mixin to the profile.
 # Mixin file have lower priority than the LuCI mixin options.
 #
-# Mihomo's Wiki: https://wiki.metacubex.one
+# Concord: https://github.com/concord-net/concord
+# Differences from mihomo: https://github.com/concord-net/concord/blob/main/docs/compatibility.md
 #
 # For example:
 #
-# experimental: # experimental config
-#   dialer-ip4p-convert: false # IP4P support
 # listeners: # overwrite listeners
 #   - name: shadowsocks
 #     type: shadowsocks

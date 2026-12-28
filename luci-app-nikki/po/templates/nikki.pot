@@ -974,7 +974,7 @@ msgid "Total"
 msgstr ""
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:38
-msgid "Transparent Proxy with Mihomo on OpenWrt."
+msgid "Transparent Proxy with Concord on OpenWrt."
 msgstr ""
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:347
@@ -1133,4 +1133,76 @@ msgstr ""
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:128
 msgid "procd Config"
+msgstr ""
+
+msgid "Update successful."
+msgstr ""
+
+msgid "Still running, check the app log."
+msgstr ""
+
+msgid "Update failed, check the app log."
+msgstr ""
+
+msgid "China IP List Url"
+msgstr ""
+
+msgid "Scheduled China IP Update"
+msgstr ""
+
+msgid "China IP Update Cron"
+msgstr ""
+
+msgid "China IP List"
+msgstr ""
+
+msgid "Update Now"
+msgstr ""
+
+msgid "Performance Config"
+msgstr ""
+
+msgid "Worker Threads"
+msgstr ""
+
+msgid "One per CPU core"
+msgstr ""
+
+msgid "Memory Limit (MiB)"
+msgstr ""
+
+msgid "Connections are closed when the core runs short of memory"
+msgstr ""
+
+msgid "Add Subscription"
+msgstr ""
+
+msgid "Subscription Name"
+msgstr ""
+
+msgid "Updating..."
+msgstr ""
+
+msgid "Not updated yet"
+msgstr ""
+
+msgid "Remaining"
+msgstr ""
+
+msgid "Nodes"
+msgstr ""
+
+msgid "Rule Sets"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Save"
 msgstr ""

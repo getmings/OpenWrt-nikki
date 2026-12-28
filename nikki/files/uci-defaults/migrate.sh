@@ -194,11 +194,6 @@ routing_tun_fw_mask=$(uci -q get nikki.routing.tun_fw_mask); [ -z "$routing_tun_
 section_procd=$(uci -q get nikki.procd); [ -z "$section_procd" ] && {
 	uci set nikki.procd=procd
 	uci set nikki.procd.fast_reload=$(uci -q get nikki.config.fast_reload)
-	uci set nikki.procd.env_safe_paths=$(uci -q get nikki.env.safe_paths)
-	uci set nikki.procd.env_disable_loopback_detector=$(uci -q get nikki.env.disable_loopback_detector)
-	uci set nikki.procd.env_disable_quic_go_gso=$(uci -q get nikki.env.disable_quic_go_gso)
-	uci set nikki.procd.env_disable_quic_go_ecn=$(uci -q get nikki.env.disable_quic_go_ecn)
-	uci set nikki.procd.env_skip_system_ipv6_check=$(uci -q get nikki.env.skip_system_ipv6_check)
 	uci del nikki.config.fast_reload
 	uci del nikki.env
 }
@@ -228,6 +223,34 @@ log_scheduled_clear_size_limit_unit=$(uci -q get nikki.log.scheduled_clear_size_
 # since v1.25.4
 
 config_clear_at_stop=$(uci -q get nikki.log.clear_at_stop); [ -z "$config_clear_at_stop" ] && uci set nikki.log.clear_at_stop=1
+
+# switch to concord
+
+# GOMAXPROCS has an equivalent in concord
+env_go_max_procs=$(uci -q get nikki.procd.env_go_max_procs)
+if [ "$env_go_max_procs" -gt 0 ] 2>/dev/null; then
+	uci set nikki.procd.env_tokio_worker_threads="$env_go_max_procs"
+fi
+
+for option in env_go_max_procs env_go_mem_limit env_safe_paths env_disable_loopback_detector env_disable_quic_go_gso env_disable_quic_go_ecn env_skip_system_ipv6_check; do
+	uci -q delete "nikki.procd.$option"
+done
+
+for option in tun_stack tun_gso tun_gso_max_size geoip_format geodata_loader geoip_dat_url; do
+	uci -q delete "nikki.mixin.$option"
+done
+
+# concord does not serve the api over tls, move it to the plain listener
+mixin_api_tls_listen=$(uci -q get nikki.mixin.api_tls_listen); [ -n "$mixin_api_tls_listen" ] && {
+	mixin_api_listen=$(uci -q get nikki.mixin.api_listen); [ -z "$mixin_api_listen" ] && uci set nikki.mixin.api_listen="$mixin_api_tls_listen"
+}
+for option in api_tls_listen api_tls_cert api_tls_key api_tls_ech_key; do
+	uci -q delete "nikki.mixin.$option"
+done
+
+china_ip_url=$(uci -q get nikki.proxy.china_ip_url); [ -z "$china_ip_url" ] && uci set nikki.proxy.china_ip_url="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list"
+china_ip_update=$(uci -q get nikki.proxy.china_ip_update); [ -z "$china_ip_update" ] && uci set nikki.proxy.china_ip_update=0
+china_ip_update_cron=$(uci -q get nikki.proxy.china_ip_update_cron); [ -z "$china_ip_update_cron" ] && uci set nikki.proxy.china_ip_update_cron="0 4 * * *"
 
 # commit
 uci commit nikki
