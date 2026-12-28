@@ -1174,35 +1174,5 @@ msgstr ""
 msgid "Connections are closed when the core runs short of memory"
 msgstr ""
 
-msgid "Add Subscription"
-msgstr ""
-
 msgid "Subscription Name"
-msgstr ""
-
-msgid "Updating..."
-msgstr ""
-
-msgid "Not updated yet"
-msgstr ""
-
-msgid "Remaining"
-msgstr ""
-
-msgid "Nodes"
-msgstr ""
-
-msgid "Rule Sets"
-msgstr ""
-
-msgid "Cancel"
-msgstr ""
-
-msgid "Delete"
-msgstr ""
-
-msgid "Edit"
-msgstr ""
-
-msgid "Save"
 msgstr ""

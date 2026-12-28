@@ -1181,35 +1181,5 @@ msgstr "内存限制 (MiB)"
 msgid "Connections are closed when the core runs short of memory"
 msgstr "核心内存不足时会关闭连接"
 
-msgid "Add Subscription"
-msgstr "添加订阅"
-
 msgid "Subscription Name"
 msgstr "订阅名称"
-
-msgid "Updating..."
-msgstr "更新中..."
-
-msgid "Not updated yet"
-msgstr "尚未更新"
-
-msgid "Remaining"
-msgstr "剩余"
-
-msgid "Nodes"
-msgstr "个节点"
-
-msgid "Rule Sets"
-msgstr "个规则集"
-
-msgid "Cancel"
-msgstr "取消"
-
-msgid "Delete"
-msgstr "删除"
-
-msgid "Edit"
-msgstr "编辑"
-
-msgid "Save"
-msgstr "保存"

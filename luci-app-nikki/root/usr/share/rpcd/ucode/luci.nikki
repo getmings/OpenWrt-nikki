@@ -64,28 +64,6 @@ const methods = {
 			return { success: success };
 		}
 	},
-	subscription_stats: {
-		args: { section_id: 'section_id' },
-		call: function(req) {
-			const section_id = req.args?.section_id;
-			// section ids only, never a path
-			if (!match(section_id ?? '', /^[A-Za-z0-9_]+$/)) {
-				return {};
-			}
-			const filepath = `/etc/nikki/subscriptions/${section_id}.yaml`;
-			if (!access(filepath, 'r')) {
-				return {};
-			}
-			let result = {};
-			const expression = '{"nodes": (.proxies // [] | length), "rulesets": (.rule-providers // {} | length)}';
-			const process = popen(`yq -M -p yaml -o json ${shellquote(expression)} ${shellquote(filepath)}`);
-			if (process) {
-				result = json(process);
-				process.close();
-			}
-			return result;
-		}
-	},
 	api: {
 		args: { method: 'method', path: 'path', query: 'query', body: 'body' },
 		call: function(req) {
