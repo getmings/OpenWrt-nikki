@@ -126,7 +126,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: nikki-concord-${{ matrix.arch }}-${{ matrix.branch }}
+          name: nikkic-concord-${{ matrix.arch }}-${{ matrix.branch }}
           path: out/
           if-no-files-found: error
 
@@ -153,5 +153,5 @@ jobs:
             tar -czf "dist/$(basename "$dir").tar.gz" -C "$dir" .
           done
           (cd dist && sha256sum ./*.tar.gz > SHA256SUMS)
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "Nikki Concord $TAG" \
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Nikkic Concord $TAG" \
             --notes "Concord $CONCORD_TAG" dist/*

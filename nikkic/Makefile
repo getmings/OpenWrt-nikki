@@ -1,0 +1,87 @@
+include $(TOPDIR)/rules.mk
+
+PKG_NAME:=nikkic
+PKG_VERSION:=2026.12.28
+PKG_RELEASE:=2
+
+PKG_LICENSE:=GPL3.0+
+PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
+
+include $(INCLUDE_DIR)/package.mk
+
+define Package/nikkic
+  SECTION:=net
+  CATEGORY:=Network
+  TITLE:=Transparent Proxy with Concord on OpenWrt.
+  URL:=https://github.com/nikkinikki-org
+  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip +concord
+endef
+
+define Package/nikkic/conffiles
+/etc/config/nikkic
+/etc/nikkic/mixin.yaml
+/etc/nikkic/nftables/geoip_cn.nft
+/etc/nikkic/nftables/geoip6_cn.nft
+endef
+
+define Package/nikkic/install
+	$(INSTALL_DIR) $(1)/etc/nikkic
+	$(INSTALL_DIR) $(1)/etc/nikkic/ucode
+	$(INSTALL_DIR) $(1)/etc/nikkic/scripts
+	$(INSTALL_DIR) $(1)/etc/nikkic/nftables
+	$(INSTALL_DIR) $(1)/etc/nikkic/profiles
+	$(INSTALL_DIR) $(1)/etc/nikkic/subscriptions
+	$(INSTALL_DIR) $(1)/etc/nikkic/run
+	$(INSTALL_DIR) $(1)/etc/nikkic/run/providers
+	$(INSTALL_DIR) $(1)/etc/nikkic/run/providers/rule
+	$(INSTALL_DIR) $(1)/etc/nikkic/run/providers/proxy
+
+	$(INSTALL_DATA) $(CURDIR)/files/mixin.yaml $(1)/etc/nikkic/mixin.yaml
+
+	$(INSTALL_BIN) $(CURDIR)/files/ucode/include.uc $(1)/etc/nikkic/ucode/include.uc
+	$(INSTALL_BIN) $(CURDIR)/files/ucode/mixin.uc $(1)/etc/nikkic/ucode/mixin.uc
+	$(INSTALL_BIN) $(CURDIR)/files/ucode/hijack.ut $(1)/etc/nikkic/ucode/hijack.ut
+
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/include.sh $(1)/etc/nikkic/scripts/include.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/firewall_include.sh $(1)/etc/nikkic/scripts/firewall_include.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/debug.sh $(1)/etc/nikkic/scripts/debug.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/download.sh $(1)/etc/nikkic/scripts/download.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_dashboard.sh $(1)/etc/nikkic/scripts/update_dashboard.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_china_ip.sh $(1)/etc/nikkic/scripts/update_china_ip.sh
+
+	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip_cn.nft $(1)/etc/nikkic/nftables/geoip_cn.nft
+	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip6_cn.nft $(1)/etc/nikkic/nftables/geoip6_cn.nft
+
+	$(INSTALL_DIR) $(1)/etc/config
+	$(INSTALL_CONF) $(CURDIR)/files/nikkic.conf $(1)/etc/config/nikkic
+
+	$(INSTALL_DIR) $(1)/etc/init.d
+	$(INSTALL_BIN) $(CURDIR)/files/nikkic.init $(1)/etc/init.d/nikkic
+
+	$(INSTALL_DIR) $(1)/etc/uci-defaults
+	$(INSTALL_BIN) $(CURDIR)/files/uci-defaults/firewall.sh $(1)/etc/uci-defaults/99_firewall_nikkic
+	$(INSTALL_BIN) $(CURDIR)/files/uci-defaults/init.sh $(1)/etc/uci-defaults/99_init_nikkic
+	$(INSTALL_BIN) $(CURDIR)/files/uci-defaults/migrate.sh $(1)/etc/uci-defaults/99_migrate_nikkic
+
+	$(INSTALL_DIR) $(1)/etc/hotplug.d/net
+	$(INSTALL_BIN) $(CURDIR)/files/nikkic.hotplug.net $(1)/etc/hotplug.d/net/99-nikkic
+
+	$(INSTALL_DIR) $(1)/lib/upgrade/keep.d
+	$(INSTALL_DATA) $(CURDIR)/files/nikkic.upgrade $(1)/lib/upgrade/keep.d/nikkic
+endef
+
+define Package/nikkic/postrm
+#!/bin/sh
+if [ -z $${IPKG_INSTROOT} ]; then
+	uci -q batch <<-EOF > /dev/null
+		del firewall.nikkic
+		commit firewall
+	EOF
+fi
+endef
+
+define Build/Compile
+
+endef
+
+$(eval $(call BuildPackage,nikkic))

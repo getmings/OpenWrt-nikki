@@ -1,0 +1,60 @@
+{
+    "admin/services/nikkic": {
+        "title": "Nikkic",
+        "action": {
+            "type": "firstchild"
+        },
+        "depends": {
+            "acl": [ "luci-app-nikkic" ],
+            "uci": { "nikkic": true }
+        }
+    },
+    "admin/services/nikkic/config": {
+        "title": "App Config",
+        "order": 10,
+        "action": {
+            "type": "view",
+            "path": "nikkic/app"
+        }
+    },
+    "admin/services/nikkic/profile": {
+        "title": "Profile",
+        "order": 20,
+        "action": {
+            "type": "view",
+            "path": "nikkic/profile"
+        }
+    },
+    "admin/services/nikkic/mixin": {
+        "title": "Mixin Config",
+        "order": 30,
+        "action": {
+            "type": "view",
+            "path": "nikkic/mixin"
+        }
+    },
+    "admin/services/nikkic/proxy": {
+        "title": "Proxy Config",
+        "order": 40,
+        "action": {
+            "type": "view",
+            "path": "nikkic/proxy"
+        }
+    },
+    "admin/services/nikkic/editor": {
+        "title": "Editor",
+        "order": 50,
+        "action": {
+            "type": "view",
+            "path": "nikkic/editor"
+        }
+    },
+    "admin/services/nikkic/log": {
+        "title": "Log",
+        "order": 60,
+        "action": {
+            "type": "view",
+            "path": "nikkic/log"
+        }
+    }
+}

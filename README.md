@@ -1,7 +1,7 @@
-# Nikki（原生 Concord 版）
+# Nikkic（原生 Concord 版）
 
 基于 OpenWrt-nikki 1.27.0（提交 2f47af5），移除 mihomo，直接运行 Concord。
-服务名、配置 `/etc/config/nikki`、目录 `/etc/nikki` 都不变。仅支持 x86_64 / aarch64 的 musl 固件。
+包名为 `nikkic`、`luci-app-nikkic`，服务名、配置 `/etc/config/nikkic`、目录 `/etc/nikkic` 均与原版区分。仅支持 x86_64 / aarch64 的 musl 固件。
 
 ## 云编译（GitHub Actions）
 
@@ -33,32 +33,33 @@ opkg update && opkg install ./*.ipk                  # 24.10
 ## 本地编译
 
 ```sh
-mkdir -p package/nikki-concord
-cp -r concord nikki luci-app-nikki package/nikki-concord/
+mkdir -p package/nikkic-concord
+cp -r concord nikkic luci-app-nikkic package/nikkic-concord/
 ./scripts/feeds update -a && ./scripts/feeds install -a
-make menuconfig          # 选 LuCI -> Applications -> luci-app-nikki
-make package/luci-app-nikki/compile V=s
+make menuconfig          # 选 LuCI -> Applications -> luci-app-nikkic
+make package/luci-app-nikkic/compile V=s
 ```
 
 - `concord` 不编译源码：构建时查询上游最新 release，下载官方 musl 二进制，用同一 release 的 SHA256SUMS 校验。
 - 固定版本：加参数 `CONCORD_TAG=v0.1.1+3`。“自动最新”指重新编译时取最新版，路由器上已装的核心不会自己升级。
 - 上游新版本如果改了命令行、发布文件名或日志文字，仍可能需要适配。
 
-## 从原版 / 转接脚本切换
+## 从原版 nikki 切换
 
-1. 停止服务：`/etc/init.d/nikki stop`，备份 `/etc/config/nikki` 和 `/etc/nikki`。
-2. 删掉手动放的 mihomo 转接脚本；卸载 `mihomo-meta` / `mihomo-alpha`。
-3. 安装 `concord`、`nikki`、`luci-app-nikki`，然后 `/etc/init.d/rpcd restart`，浏览器强制刷新。
-4. 如果添加过官方 nikki 软件源，请移除，否则升级时可能被原版覆盖。
+`nikkic` 是独立的插件，不会读取或覆盖原版 nikki 的配置。
 
-旧的节点选择和 Fake-IP 缓存（cache.db）不迁移，需要重新选一次节点。
+1. 停止并禁用原版：`/etc/init.d/nikki stop && /etc/init.d/nikki disable`。之前装过 nikki-concord 分支旧包的，卸载旧包前先备份 `/etc/config/nikki` 和 `/etc/nikki`。
+2. 安装 `concord`、`nikkic`、`luci-app-nikkic`，然后 `/etc/init.d/rpcd restart`，浏览器强制刷新。
+3. 订阅、配置文件需要在新插件里重新添加。
+
+两者默认端口、fwmark、路由表、cgroup ID 相同，**不要同时启用**。
 
 ## 改了什么
 
-- 启动：`concord run -d /etc/nikki/run`；配置测试：`concord -t -c config.yaml`。
+- 启动：`concord run -d /etc/nikkic/run`；配置测试：`concord -t -c config.yaml`。
 - Concord 在配置应用失败时不退出，而是换成“拒绝所有连接”的内置配置。启动脚本检测到后不会接管流量。
-- **面板更新**：Concord 的 `/upgrade/ui` 返回 501，改为脚本下载解压（优先走核心代理，失败再直连）。首次启动面板缺失时自动下载。命令行：`/etc/init.d/nikki update_dashboard`。
-- **大陆 IP 更新**（原版没有）：代理配置 -> 绕过，可立即更新或定时更新，运行中直接刷新 nft 集合。命令行：`/etc/init.d/nikki update_china_ip`。
+- **面板更新**：Concord 的 `/upgrade/ui` 返回 501，改为脚本下载解压（优先走核心代理，失败再直连）。首次启动面板缺失时自动下载。命令行：`/etc/init.d/nikkic update_dashboard`。
+- **大陆 IP 更新**（原版没有）：代理配置 -> 绕过，可立即更新或定时更新，运行中直接刷新 nft 集合。命令行：`/etc/init.d/nikkic update_china_ip`。
 
 ## 原版失效 / 变化的功能
 
@@ -82,7 +83,7 @@ make package/luci-app-nikki/compile V=s
 
 - 面板**内部**的“升级核心 / 面板 / Geo、重启”按钮返回 501。请用 LuCI 的按钮。面板可能误报有核心更新。
 - 面板里只能热改部分设置（如 mode、log-level、mixed-port、tun），改其他端口、出口接口、嗅探会返回 400。
-- `external-ui`、provider 路径必须在 `/etc/nikki/run` 内且不能经过软链接，否则整个配置被拒绝。
+- `external-ui`、provider 路径必须在 `/etc/nikkic/run` 内且不能经过软链接，否则整个配置被拒绝。
 - 不支持的节点会被跳过并告警：如 zerotier、sudoku、kcp、部分 SS 加密（aes-192-gcm 等）、Hysteria faketcp。
 - 不支持 relay 策略组、provider 的 `override-expr`。
 - Tailscale 写法改为 `mesh.tailscale`，且本包没带 tailscale 动态库，因此**不可用**。
