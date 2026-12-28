@@ -1,1 +1,157 @@
 name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: CPU architecture
+        type: choice
+        default: x86_64
+        options:
+          - x86_64
+          - aarch64_cortex-a53
+          - aarch64_cortex-a72
+          - aarch64_cortex-a76
+          - aarch64_generic
+          - all
+      branch:
+        description: OpenWrt version (24.10 builds ipk, others apk)
+        type: choice
+        default: openwrt-25.12
+        options:
+          - openwrt-25.12
+          - openwrt-24.10
+          - SNAPSHOT
+          - all-releases
+      concord_tag:
+        description: Concord release, e.g. v0.1.1+3 (empty = latest)
+        type: string
+        required: false
+      publish:
+        description: Publish a GitHub Release
+        type: boolean
+        default: false
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      concord_tag: ${{ steps.concord.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: matrix
+        env:
+          ARCH: ${{ inputs.arch || 'all' }}
+          BRANCH: ${{ inputs.branch || 'all-releases' }}
+        run: |
+          if [ "$ARCH" = all ]; then
+            arch='["x86_64","aarch64_cortex-a53","aarch64_cortex-a72","aarch64_cortex-a76","aarch64_generic"]'
+          else
+            arch="[\"$ARCH\"]"
+          fi
+          if [ "$BRANCH" = all-releases ]; then
+            branch='["openwrt-24.10","openwrt-25.12"]'
+          else
+            branch="[\"$BRANCH\"]"
+          fi
+          echo "matrix={\"arch\":$arch,\"branch\":$branch}" >> "$GITHUB_OUTPUT"
+
+      # looked up once so that every architecture gets the same core
+      - id: concord
+        env:
+          REQUESTED: ${{ inputs.concord_tag }}
+        run: |
+          tag="$REQUESTED"
+          [ -n "$tag" ] || tag=$(sh concord/latest.sh concord-net/concord "$RUNNER_TEMP/concord-latest")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$ ]] || { echo "::error::Unexpected tag: $tag"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Concord $tag" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      IMAGE: ghcr.io/openwrt/sdk:${{ matrix.arch }}-${{ matrix.branch }}
+      CONCORD_TAG: ${{ needs.prepare.outputs.concord_tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # host tools are only valid for the SDK they were built with, so the image is part of the key
+      - id: image
+        run: |
+          docker pull "$IMAGE"
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          echo "digest=${digest##*:}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: ~/owrt-cache
+          key: owrt-${{ matrix.arch }}-${{ matrix.branch }}-${{ steps.image.outputs.digest }}-${{ github.run_id }}
+          restore-keys: owrt-${{ matrix.arch }}-${{ matrix.branch }}-${{ steps.image.outputs.digest }}-
+
+      - name: Build
+        run: |
+          mkdir -p ~/owrt-cache/dl out
+          # the SDK user is uid 1000
+          sudo chown -R 1000:1000 ~/owrt-cache out
+          docker run --rm \
+            -e CONCORD_TAG \
+            -v "$PWD:/feed:ro" \
+            -v "$PWD/out:/out" \
+            -v "$HOME/owrt-cache:/cache" \
+            -v "$HOME/owrt-cache/dl:/builder/dl" \
+            "$IMAGE" bash /feed/ci/build.sh
+
+      - name: Hand the files back to the runner
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" ~/owrt-cache out || true
+
+      - uses: actions/cache/save@v4
+        if: success()
+        with:
+          path: ~/owrt-cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nikki-concord-${{ matrix.arch }}-${{ matrix.branch }}
+          path: out/
+          if-no-files-found: error
+
+  release:
+    needs: [prepare, build]
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || format('build-{0}', github.run_number) }}
+          CONCORD_TAG: ${{ needs.prepare.outputs.concord_tag }}
+        run: |
+          mkdir dist
+          for dir in artifacts/*; do
+            tar -czf "dist/$(basename "$dir").tar.gz" -C "$dir" .
+          done
+          (cd dist && sha256sum ./*.tar.gz > SHA256SUMS)
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Nikki Concord $TAG" \
+            --notes "Concord $CONCORD_TAG" dist/*
