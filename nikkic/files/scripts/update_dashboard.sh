@@ -76,10 +76,10 @@ log "Dashboard" "Download: $ui_url"
 archive="$TEMP_DIR/dashboard.archive"
 work="$RUN_DIR/.ui-update"
 rm -rf "$work" "$archive"
-trap 'rm -rf "$work" "$archive"' EXIT
+trap 'rm -rf "$work" "$archive" "$archive.rank"' EXIT
 mkdir -p "$work/new" || fail "Cannot create a temporary directory."
 
-download "$ui_url" "$archive" || fail "Download failed."
+download "$ui_url" "$archive" archive || fail "Download failed."
 
 if ! unzip -q "$archive" -d "$work/new" > /dev/null 2>&1; then
 	tar -xzf "$archive" -C "$work/new" > /dev/null 2>&1 || fail "Cannot extract the archive, check free space."

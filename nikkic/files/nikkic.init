@@ -12,6 +12,7 @@ extra_command 'update_subscription' 'Update subscription by section id'
 extra_command 'clear_logs' 'Clear logs if size exceeds the limit'
 extra_command 'update_dashboard' 'Download and install the dashboard'
 extra_command 'update_china_ip' 'Update China mainland IP lists'
+extra_command 'update_mmdb' 'Download Country.mmdb again'
 
 boot_func() {
 	# prepare files
@@ -233,6 +234,8 @@ start_service() {
 		fi
 		log "Profile" "Check passed."
 	fi
+	# the core needs the mmdb, a failed download is logged and left to the core
+	"$UPDATE_MMDB_SH" < /dev/null > /dev/null 2>&1
 	# test profile
 	if [ "$test_profile" = 1 ]; then
 		log "Profile" "Testing..."
@@ -487,6 +490,10 @@ update_dashboard() {
 
 update_china_ip() {
 	"$UPDATE_CHINA_IP_SH"
+}
+
+update_mmdb() {
+	"$UPDATE_MMDB_SH" force
 }
 
 service_stopped() {

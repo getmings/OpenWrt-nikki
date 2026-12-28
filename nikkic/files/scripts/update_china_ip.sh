@@ -29,7 +29,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work"
 
 log "China IP" "Download: $url"
-download "$url" "$work/cn.list" || fail "Download failed, the current lists are kept."
+download "$url" "$work/cn.list" text || fail "Download failed, the current lists are kept."
 
 # one CIDR per line, IPv4 and IPv6 mixed
 tr -d '\r' < "$work/cn.list" | grep -v -e '^#' -e '^$' > "$work/all"

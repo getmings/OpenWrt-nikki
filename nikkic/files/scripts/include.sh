@@ -37,6 +37,7 @@ INCLUDE_SH="$SH_DIR/include.sh"
 FIREWALL_INCLUDE_SH="$SH_DIR/firewall_include.sh"
 UPDATE_DASHBOARD_SH="$SH_DIR/update_dashboard.sh"
 UPDATE_CHINA_IP_SH="$SH_DIR/update_china_ip.sh"
+UPDATE_MMDB_SH="$SH_DIR/update_mmdb.sh"
 
 # nftables
 NFT_DIR="$HOME_DIR/nftables"

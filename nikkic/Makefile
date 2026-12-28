@@ -48,6 +48,7 @@ define Package/nikkic/install
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/download.sh $(1)/etc/nikkic/scripts/download.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_dashboard.sh $(1)/etc/nikkic/scripts/update_dashboard.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_china_ip.sh $(1)/etc/nikkic/scripts/update_china_ip.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_mmdb.sh $(1)/etc/nikkic/scripts/update_mmdb.sh
 
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip_cn.nft $(1)/etc/nikkic/nftables/geoip_cn.nft
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip6_cn.nft $(1)/etc/nikkic/nftables/geoip6_cn.nft

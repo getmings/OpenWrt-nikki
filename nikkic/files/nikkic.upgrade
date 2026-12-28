@@ -4,6 +4,7 @@
 /etc/nikkic/run/providers/rule/
 /etc/nikkic/run/providers/proxy/
 /etc/nikkic/run/selected.bin
+/etc/nikkic/run/Country.mmdb
 /etc/nikkic/run/fake-ip.cache
 /etc/nikkic/run/fake-ip6.cache
 /etc/nikkic/nftables/
