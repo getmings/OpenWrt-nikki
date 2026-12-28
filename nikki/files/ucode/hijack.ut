@@ -221,11 +221,13 @@ table inet nikki {
 	set china_ip {
 		type ipv4_addr
 		flags interval
+		auto-merge
 	}
 
 	set china_ip6 {
 		type ipv6_addr
 		flags interval
+		auto-merge
 	}
 
 	set proxy_dport {

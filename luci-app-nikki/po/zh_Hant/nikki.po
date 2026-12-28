@@ -981,8 +981,8 @@ msgid "Total"
 msgstr "總計"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:38
-msgid "Transparent Proxy with Mihomo on OpenWrt."
-msgstr "在 OpenWrt 上使用 Mihomo 進行透明代理。"
+msgid "Transparent Proxy with Concord on OpenWrt."
+msgstr "在 OpenWrt 上使用 Concord 進行透明代理。"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:347
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:481
@@ -1141,3 +1141,42 @@ msgstr "使用者名稱"
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:128
 msgid "procd Config"
 msgstr "procd 設定"
+
+msgid "Update successful."
+msgstr "更新成功。"
+
+msgid "Still running, check the app log."
+msgstr "仍在執行，請查看插件日誌。"
+
+msgid "Update failed, check the app log."
+msgstr "更新失敗，請查看插件日誌。"
+
+msgid "China IP List Url"
+msgstr "大陸 IP 清單連結"
+
+msgid "Scheduled China IP Update"
+msgstr "定時更新大陸 IP"
+
+msgid "China IP Update Cron"
+msgstr "大陸 IP 更新 Cron"
+
+msgid "China IP List"
+msgstr "大陸 IP 清單"
+
+msgid "Update Now"
+msgstr "立即更新"
+
+msgid "Performance Config"
+msgstr "效能設定"
+
+msgid "Worker Threads"
+msgstr "工作執行緒數"
+
+msgid "One per CPU core"
+msgstr "每個 CPU 核心一個"
+
+msgid "Memory Limit (MiB)"
+msgstr "記憶體限制 (MiB)"
+
+msgid "Connections are closed when the core runs short of memory"
+msgstr "核心記憶體不足時會關閉連線"

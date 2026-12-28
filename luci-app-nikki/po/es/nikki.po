@@ -982,8 +982,8 @@ msgid "Total"
 msgstr "Total"
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:38
-msgid "Transparent Proxy with Mihomo on OpenWrt."
-msgstr "Proxy transparente con Mihomo en OpenWrt."
+msgid "Transparent Proxy with Concord on OpenWrt."
+msgstr "Proxy transparente con Concord en OpenWrt."
 
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:347
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/mixin.js:481
@@ -1142,3 +1142,42 @@ msgstr "Nombre de usuario"
 #: applications/luci-app-nikki/htdocs/luci-static/resources/view/nikki/app.js:128
 msgid "procd Config"
 msgstr "Configuración de procd"
+
+msgid "Update successful."
+msgstr ""
+
+msgid "Still running, check the app log."
+msgstr ""
+
+msgid "Update failed, check the app log."
+msgstr ""
+
+msgid "China IP List Url"
+msgstr ""
+
+msgid "Scheduled China IP Update"
+msgstr ""
+
+msgid "China IP Update Cron"
+msgstr ""
+
+msgid "China IP List"
+msgstr ""
+
+msgid "Update Now"
+msgstr ""
+
+msgid "Performance Config"
+msgstr ""
+
+msgid "Worker Threads"
+msgstr ""
+
+msgid "One per CPU core"
+msgstr ""
+
+msgid "Memory Limit (MiB)"
+msgstr ""
+
+msgid "Connections are closed when the core runs short of memory"
+msgstr ""

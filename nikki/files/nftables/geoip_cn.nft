@@ -4,6 +4,7 @@ table inet nikki {
 	set china_ip {
 		type ipv4_addr
 		flags interval
+		auto-merge
 		elements = {
 			1.0.1.0/24,
 			1.0.2.0/23,

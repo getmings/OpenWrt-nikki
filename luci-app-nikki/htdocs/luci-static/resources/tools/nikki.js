@@ -4,6 +4,7 @@
 'require fs';
 'require rpc';
 'require request';
+'require ui';
 
 const callRCList = rpc.declare({
     object: 'rc',
@@ -49,6 +50,20 @@ const callNikkiAPI = rpc.declare({
     object: 'luci.nikki',
     method: 'api',
     params: ['method', 'path', 'query', 'body'],
+    expect: { '': {} }
+});
+
+const callNikkiRunTask = rpc.declare({
+    object: 'luci.nikki',
+    method: 'run_task',
+    params: ['task'],
+    expect: { '': {} }
+});
+
+const callNikkiTaskStatus = rpc.declare({
+    object: 'luci.nikki',
+    method: 'task_status',
+    params: ['task'],
     expect: { '': {} }
 });
 
@@ -144,34 +159,45 @@ return baseclass.extend({
         return callNikkiUpdateSubscription(section_id);
     },
 
+    runTask: async function (task) {
+        const started = await callNikkiRunTask(task);
+        let status = started?.success ? 'running' : 'failed';
+        for (let i = 0; i < 300 && status === 'running'; i++) {
+            await new Promise(function (resolve) { window.setTimeout(resolve, 2000); });
+            status = (await callNikkiTaskStatus(task))?.status ?? '';
+        }
+        if (status === 'success') {
+            ui.addNotification(null, E('p', _('Update successful.')), 'info');
+        } else if (status === 'running') {
+            ui.addNotification(null, E('p', _('Still running, check the app log.')), 'warning');
+        } else {
+            ui.addNotification(null, E('p', `${_('Update failed, check the app log.')} ${status}`), 'error');
+        }
+    },
+
     updateDashboard: function () {
-        return callNikkiAPI('POST', '/upgrade/ui');
+        return this.runTask('update_dashboard');
+    },
+
+    updateChinaIP: function () {
+        return this.runTask('update_china_ip');
     },
 
     openDashboard: async function () {
         const profile = await callNikkiProfile({
             'external-ui-name': null,
             'external-controller': null,
-            'external-controller-tls': null,
             'secret': null
         });
         const uiName = profile['external-ui-name'];
         const apiListen = profile['external-controller'];
-        const apiTLSListen = profile['external-controller-tls'];
         const apiSecret = profile['secret'] ?? '';
-        if (!apiListen && !apiTLSListen) {
+        if (!apiListen) {
             return Promise.reject('API has not been configured');
         }
 
-        let protocol;
-        let port;
-        if (apiTLSListen) {
-            protocol = 'https';
-            port = apiTLSListen.substring(apiTLSListen.lastIndexOf(':') + 1);
-        } else {
-            protocol = 'http';
-            port = apiListen.substring(apiListen.lastIndexOf(':') + 1);
-        }
+        const protocol = 'http';
+        const port = apiListen.substring(apiListen.lastIndexOf(':') + 1);
 
         const params = {
             host: window.location.hostname,
