@@ -102,6 +102,10 @@ return view.extend({
 
         o = s.taboption('external_control', form.Value, 'ui_url', _('UI Url'));
         o.placeholder = _('Unmodified');
+        o.default = 'https://ghproxy.sectl.cn/https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip';
+        o.value('https://ghproxy.sectl.cn/https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip', 'Zashboard (CDN Fonts)');
+        o.value('https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip', 'Zashboard (CDN Fonts, Direct)');
+        o.value('https://ghproxy.sectl.cn/https://github.com/Zephyruso/zashboard/releases/latest/download/dist-pingfang-only.zip', 'Zashboard (PingFang Only)');
         o.value('https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip', 'Zashboard');
         o.value('https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip', 'MetaCubeXD');
         o.value('https://github.com/MetaCubeX/Yacd-meta/archive/refs/heads/gh-pages.zip', 'YACD');
@@ -549,6 +553,11 @@ return view.extend({
 
         o = s.taboption('geox', form.Value, 'geoip_mmdb_url', _('GeoIP(MMDB) Url'));
         o.placeholder = _('Unmodified');
+        o.default = 'https://ghproxy.sectl.cn/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb';
+        o.value('https://ghproxy.sectl.cn/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb', 'geoip.metadb (Proxy)');
+        o.value('https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb', 'geoip.metadb (Direct)');
+        o.value('https://ghproxy.sectl.cn/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb', 'country.mmdb (Proxy)');
+        o.value('https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb', 'country.mmdb (Direct)');
 
         o = s.taboption('geox', form.Value, 'geoip_asn_url', _('GeoIP(ASN) Url'));
         o.placeholder = _('Unmodified');
@@ -561,6 +570,33 @@ return view.extend({
 
         o = s.taboption('geox', form.Value, 'geox_update_interval', _('GeoX Update Interval'));
         o.datatype = 'uinteger';
+        o.placeholder = _('Unmodified');
+
+        s.tab('tailscale', _('Tailscale'));
+
+        o = s.taboption('tailscale', form.Flag, 'tailscale_enabled', _('Enable'), _('Uses Concord native Rust mesh.tailscale implementation. No separate shared library or LD_PRELOAD is required.'));
+        o.rmempty = false;
+
+        o = s.taboption('tailscale', form.Value, 'tailscale_hostname', _('Hostname'));
+        o.depends('tailscale_enabled', '1');
+        o.placeholder = 'openwrt-concord';
+
+        o = s.taboption('tailscale', form.Value, 'tailscale_auth_key', _('Auth Key'));
+        o.depends('tailscale_enabled', '1');
+        o.password = true;
+        o.placeholder = 'tskey-auth-...';
+
+        o = s.taboption('tailscale', form.Value, 'tailscale_state_dir', _('State Directory'));
+        o.depends('tailscale_enabled', '1');
+        o.default = '/etc/nikkic/run/tailscale';
+        o.placeholder = '/etc/nikkic/run/tailscale';
+
+        o = s.taboption('tailscale', form.Flag, 'tailscale_accept_routes', _('Accept Routes'));
+        o.depends('tailscale_enabled', '1');
+        o.rmempty = false;
+
+        o = s.taboption('tailscale', form.Value, 'tailscale_exit_node', _('Exit Node'));
+        o.depends('tailscale_enabled', '1');
         o.placeholder = _('Unmodified');
 
         s.tab('mixin_file_content', _('Mixin File Content'));

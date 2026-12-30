@@ -178,7 +178,16 @@ return view.extend({
 
         o = s.taboption('bypass', form.Value, 'china_ip_url', _('China IP List Url'));
         o.rmempty = false;
-        o.value('https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list', 'MetaCubeX');
+        o.default = 'https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list';
+        o.value('https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list', 'MetaCubeX (Proxy)');
+        o.value('https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list', 'MetaCubeX (Direct)');
+        o.value('https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.list', 'jsDelivr');
+
+        o = s.taboption('bypass', form.Value, 'geosite_cn_url', _('GeoSite CN (geosite_cn.mrs) Url'));
+        o.rmempty = false;
+        o.default = 'https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs';
+        o.value('https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs', 'MetaCubeX (Proxy)');
+        o.value('https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs', 'MetaCubeX (Direct)');
 
         o = s.taboption('bypass', form.Flag, 'china_ip_update', _('Scheduled China IP Update'));
         o.rmempty = false;
@@ -188,7 +197,7 @@ return view.extend({
         o.rmempty = false;
         o.depends('china_ip_update', '1');
 
-        o = s.taboption('bypass', form.Button, '_update_china_ip', _('China IP List'));
+        o = s.taboption('bypass', form.Button, '_update_china_ip', _('China IP & GeoSite CN Lists'));
         o.inputstyle = 'positive';
         o.inputtitle = _('Update Now');
         o.onclick = function () {

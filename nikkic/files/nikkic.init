@@ -12,7 +12,7 @@ extra_command 'update_subscription' 'Update subscription by section id'
 extra_command 'clear_logs' 'Clear logs if size exceeds the limit'
 extra_command 'update_dashboard' 'Download and install the dashboard'
 extra_command 'update_china_ip' 'Update China mainland IP lists'
-extra_command 'update_mmdb' 'Download Country.mmdb again'
+extra_command 'update_core' 'Update the Concord core'
 
 boot_func() {
 	# prepare files
@@ -51,12 +51,21 @@ start_service() {
 	# start
 	log "App" "Enabled."
 	log "App" "Start."
-	# check if executable
-	if [ ! -x $PROG ]; then
-		log "App" "Core is not executable."
+	# clean up legacy tailscale shared libraries (Concord uses native Rust implementation)
+	"$CORE_SH" --cleanup-legacy
+	# prepare core binary according to Flash / RAM storage setting
+	local core_storage core_bin
+	config_get core_storage "procd" "core_storage" "flash"
+	core_bin=$("$CORE_SH" --path 2>> "$APP_LOG_PATH")
+	if [ -z "$core_bin" ] || [ ! -x "$core_bin" ]; then
+		log "App" "Core is not ready (storage: $core_storage)."
 		log "App" "Exit."
 		return
 	fi
+	PROG="$core_bin"
+	log "Core" "Using storage mode: $core_storage ($PROG)."
+	# ensure tailscale state directory exists when native tailscale is configured
+	mkdir -p "$TAILSCALE_STATE_DIR" 
 	# get config
 	## app config
 	local scheduled_restart scheduled_restart_cron profile test_profile core_only
@@ -112,6 +121,10 @@ start_service() {
 	config_get_bool ipv6_dns_hijack "proxy" "ipv6_dns_hijack" 0
 	config_get tcp_mode "proxy" "tcp_mode"
 	config_get udp_mode "proxy" "udp_mode"
+	local bypass_china_mainland_ip bypass_china_mainland_ip6 geosite_cn_url
+	config_get_bool bypass_china_mainland_ip "proxy" "bypass_china_mainland_ip" 0
+	config_get_bool bypass_china_mainland_ip6 "proxy" "bypass_china_mainland_ip6" 0
+	config_get geosite_cn_url "proxy" "geosite_cn_url" "https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs" 
 	## log config
 	local log_scheduled_clear log_scheduled_clear_cron
 	config_get_bool log_scheduled_clear "log" "scheduled_clear" 0
@@ -197,6 +210,93 @@ start_service() {
 			fi
 		fi
 	fi
+	# optimize CNIP/CNIPv6 bypass: ensure CN domains resolve to real IPs under Fake-IP blacklist mode
+	if [ "$core_only" = 0 ] && [ "$proxy_enabled" = 1 ] && { [ "$bypass_china_mainland_ip" = 1 ] || [ "$bypass_china_mainland_ip6" = 1 ]; }; then
+		local cn_domain_action
+		cn_domain_action=$(yq -M -o=json '{
+			"dns_enable": .dns.enable,
+			"mode": .dns."enhanced-mode",
+			"filter_mode": .dns."fake-ip-filter-mode",
+			"filters": .dns."fake-ip-filter",
+			"providers": ."rule-providers"
+		} | explode(.)' "$RUN_PROFILE_PATH" 2>/dev/null | ucode -e '
+			import { stdin } from "fs";
+			const d = json(stdin.read("all"));
+			if (type(d) != "object" || d.dns_enable !== true) exit(0);
+			if (type(d.mode) != "string" || lc(d.mode) != "fake-ip") exit(0);
+			if (type(d.filter_mode) == "string" && d.filter_mode != "" && lc(d.filter_mode) != "blacklist") exit(0);
+			const filters = type(d.filters) == "array" ? d.filters : [];
+			const providers = type(d.providers) == "object" ? d.providers : {};
+			function domestic(name, provider) {
+				if (type(provider) != "object" || type(provider.behavior) != "string" || lc(provider.behavior) != "domain") return false;
+				if (match(lc(name), /^(cn|china|geolocation-cn|cn[-_]domain|chinamax)$/)) return true;
+				for (let path in [provider.url, provider.path]) {
+					if (type(path) == "string" && match(lc(path), /(^|\/)(cn|china|geolocation-cn|chinamax)\.(mrs|yaml|yml|list|txt)(\?|$)/))
+						return true;
+				}
+				return false;
+			}
+			let has_cn = false;
+			for (let entry in filters) {
+				if (type(entry) != "string") continue;
+				const low = lc(entry);
+				if (index(low, "geosite:") == 0) {
+					for (let n in split(substr(low, 8), ",")) {
+						const t = trim(n);
+						if (t == "cn" || t == "geolocation-cn" || t == "china") { has_cn = true; break; }
+					}
+				} else if (index(low, "rule-set:") == 0) {
+					for (let n in split(substr(entry, 9), ",")) {
+						const name = trim(n);
+						if (domestic(name, providers[name])) { has_cn = true; break; }
+					}
+				}
+				if (has_cn) break;
+			}
+			if (has_cn) exit(0);
+			const prov_name = "nikkic-cn-domain";
+			if (prov_name in providers) {
+				if (!domestic(prov_name, providers[prov_name])) exit(0);
+				printf("filter-only %s\n", prov_name);
+				exit(0);
+			}
+			for (let name in sort(keys(providers))) {
+				if (domestic(name, providers[name])) { printf("filter-only %s\n", name); exit(0); }
+			}
+			printf("inject %s\n", prov_name);
+		' 2>/dev/null || :)
+		case "$cn_domain_action" in
+			'filter-only '*)
+				local cn_domain_prov="${cn_domain_action#filter-only }"
+				NIKKIC_CN_FILTER="rule-set:${cn_domain_prov}" yq -M -i '
+					.dns."fake-ip-filter" = ((.dns."fake-ip-filter" // []) + [strenv(NIKKIC_CN_FILTER)])
+				' "$RUN_PROFILE_PATH"
+				log "Bypass" "Added rule-set:${cn_domain_prov} to fake-ip-filter."
+				;;
+			'inject '*)
+				local cn_domain_prov="${cn_domain_action#inject }"
+				if [ -s "$GEOSITE_CN_MRS" ] && [ ! -s "$RULE_PROVIDERS_DIR/nikkic-cn-domain.mrs" ]; then
+					mkdir -p "$RULE_PROVIDERS_DIR"
+					cp -f "$GEOSITE_CN_MRS" "$RULE_PROVIDERS_DIR/nikkic-cn-domain.mrs" 2>/dev/null || :
+				fi
+				NIKKIC_CN_PROV="$cn_domain_prov" \
+				NIKKIC_CN_FILTER="rule-set:${cn_domain_prov}" \
+				NIKKIC_CN_URL="$geosite_cn_url" \
+				NIKKIC_CN_PATH="./providers/rule/nikkic-cn-domain.mrs" yq -M -i '
+					."rule-providers"[strenv(NIKKIC_CN_PROV)] = {
+						"type": "http",
+						"behavior": "domain",
+						"format": "mrs",
+						"url": strenv(NIKKIC_CN_URL),
+						"path": strenv(NIKKIC_CN_PATH),
+						"interval": 86400
+					} |
+					.dns."fake-ip-filter" = ((.dns."fake-ip-filter" // []) + [strenv(NIKKIC_CN_FILTER)])
+				' "$RUN_PROFILE_PATH"
+				log "Bypass" "Injected nikkic-cn-domain (geosite_cn.mrs) into fake-ip-filter."
+				;;
+		esac
+	fi
 	# check profile
 	if [ "$core_only" = 0 ] && [ "$proxy_enabled" = 1 ]; then
 		log "Profile" "Checking..."
@@ -234,8 +334,6 @@ start_service() {
 		fi
 		log "Profile" "Check passed."
 	fi
-	# the core needs the mmdb, a failed download is logged and left to the core
-	"$UPDATE_MMDB_SH" < /dev/null > /dev/null 2>&1
 	# test profile
 	if [ "$test_profile" = 1 ]; then
 		log "Profile" "Testing..."
@@ -492,8 +590,8 @@ update_china_ip() {
 	"$UPDATE_CHINA_IP_SH"
 }
 
-update_mmdb() {
-	"$UPDATE_MMDB_SH" force
+update_core() {
+	"$UPDATE_CORE_SH"
 }
 
 service_stopped() {
@@ -612,6 +710,13 @@ update_subscription() {
 		log "Profile" "Subscription section '$section' does not exist."
 		return
 	fi
+	# prevent concurrent subscription/provider updates from corrupting files
+	prepare_files
+	exec 8> "$TEMP_DIR/subscription.lock"
+	if ! flock -x 8; then
+		log "Profile" "Could not acquire subscription update lock."
+		return 1
+	fi
 	# get subscription config
 	local info_url url user_agent
 	info_url=$(uci_get "nikkic" "$section" "info_url")
@@ -664,10 +769,22 @@ update_subscription() {
 			info_file="$header_tmpfile"
 		fi
 		if yq -M -p yaml -o yaml -e 'has("proxies") or has("proxy-providers")' "$tmpfile" > /dev/null 2>&1; then
-			log "Profile" "Subscription is valid."
-			success=1
+			local sub_core_bin
+			sub_core_bin=$("$CORE_SH" --path 2>/dev/null || :)
+			if [ -n "$sub_core_bin" ] && [ -x "$sub_core_bin" ] && [ "$(uci -q get nikkic.config.test_profile)" = 1 ]; then
+				if "$sub_core_bin" -t -c "$tmpfile" >> "$CORE_LOG_PATH" 2>&1; then
+					log "Profile" "Subscription passed Concord validation."
+					success=1
+				else
+					log "Profile" "Concord rejected the subscription; keeping existing file."
+					success=0
+				fi
+			else
+				log "Profile" "Subscription is valid."
+				success=1
+			fi
 		else
-			log "Profile" "Subscription is not valid."
+			log "Profile" "Subscription is not valid; keeping existing file."
 			success=0
 		fi
 	else
@@ -732,4 +849,6 @@ update_subscription() {
 		rm -f "$info_request_header_tmpfile" "$request_header_tmpfile" "$info_header_tmpfile" "$header_tmpfile" "$tmpfile"
 	fi
 	uci_commit "nikkic"
+	flock -u 8 2>/dev/null || :
+	exec 8>&- 2>/dev/null || :
 }

@@ -5,7 +5,7 @@
 import { access, popen, readfile, writefile } from 'fs';
 import { get_users, get_groups, get_cgroups, load_profile, shellquote } from '/etc/nikkic/ucode/include.uc';
 
-const tasks = ['update_dashboard', 'update_china_ip'];
+const tasks = ['update_dashboard', 'update_china_ip', 'update_core'];
 
 const methods = {
 	version: {
@@ -26,7 +26,7 @@ const methods = {
 				}
 			}
 			let core = '';
-			process = popen('concord --version');
+			process = popen('/etc/nikkic/scripts/core.sh -v');
 			if (process) {
 				core = trim(process.read('all'));
 				process.close();

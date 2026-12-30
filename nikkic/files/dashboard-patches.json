@@ -1,0 +1,66 @@
+[
+  [
+    "fetchVersion:async()=>(await Woe()).data?.version||``,",
+    "fetchVersion:async()=>{let{data:e}=await Woe();return e?.implementation===`concord`?`Concord ${e.version}`:e?.version||``},"
+  ],
+  [
+    "Hw=J(()=>{switch(Ox.value)",
+    "Hw=J(()=>{if(Lw.value?.startsWith(`Concord `))return{logo:Ele,url:`https://github.com/concord-net/concord`};switch(Ox.value)"
+  ],
+  [
+    "coreUpgrade:n,",
+    "coreUpgrade:n&&!Lw.value?.startsWith(`Concord `),"
+  ],
+  [
+    "coreRestart:n,",
+    "coreRestart:n&&!Lw.value?.startsWith(`Concord `),"
+  ],
+  [
+    "dashboardUpgrade:n,",
+    "dashboardUpgrade:n&&!Lw.value?.startsWith(`Concord `),"
+  ],
+  [
+    "syncSettings:n,",
+    "syncSettings:n&&!Lw.value?.startsWith(`Concord `),"
+  ],
+  [
+    "coreUpdateCheck:e,configPatch:e,",
+    "coreUpdateCheck:e&&!Lw.value?.startsWith(`Concord `),configPatch:e,"
+  ],
+  [
+    "zw.value&&Km.value&&Gw()",
+    "zw.value&&Km.value&&jx(`dashboardUpgrade`)&&Gw()"
+  ],
+  [
+    "Jx.value&&e.push({key:GB.flushSmartWeights",
+    "Jx.value&&!Lw.value?.startsWith(`Concord `)&&e.push({key:GB.flushSmartWeights"
+  ],
+  [
+    "fetchSmartWeights:async()=>(await xse()).data.weights",
+    "fetchSmartWeights:async()=>Lw.value?.startsWith(`Concord `)?{}:(await xse()).data.weights"
+  ],
+  [
+    "YUe=[`id`,`value`,`onChange`]",
+    "YUe=[`id`,`value`,`readOnly`,`title`,`onChange`]"
+  ],
+  [
+    "s=async(e,t)=>{let n=Number(t.target.value);try{await zS",
+    "locked=e=>Lw.value?.startsWith(`Concord `)&&e!==`mixed-port`,s=async(e,t)=>{if(locked(e))return;let n=Number(t.target.value);try{await zS"
+  ],
+  [
+    "max:`65535`,onChange:e=>s(t.key,e)},null,40,YUe",
+    "max:`65535`,readOnly:locked(t.key),title:locked(t.key)?e.$t(`concordPortInLuCI`):``,onChange:e=>s(t.key,e)},null,40,YUe"
+  ],
+  [
+    "restartCore:`Restart core`,",
+    "restartCore:`Restart core`,concordPortInLuCI:`Change this port in LuCI → Nikkic → Mixin Config`,"
+  ],
+  [
+    "restartCore:`重启核心`,",
+    "restartCore:`重启核心`,concordPortInLuCI:`请在 LuCI → Nikkic → 混入配置修改此端口`,"
+  ],
+  [
+    "restartCore:`重啟核心`,",
+    "restartCore:`重啟核心`,concordPortInLuCI:`請在 LuCI → Nikkic → 混入設定修改此連接埠`,"
+  ]
+]

@@ -1176,3 +1176,45 @@ msgstr ""
 
 msgid "Subscription Name"
 msgstr ""
+
+msgid "Update Core"
+msgstr ""
+
+msgid "Core Storage"
+msgstr ""
+
+msgid "Flash runs the binary directly. RAM stores a gzip-compressed copy on flash and extracts it into memory on start."
+msgstr ""
+
+msgid "Flash"
+msgstr ""
+
+msgid "RAM"
+msgstr ""
+
+msgid "Tailscale"
+msgstr ""
+
+msgid "Uses Concord native Rust mesh.tailscale implementation. No separate shared library or LD_PRELOAD is required."
+msgstr ""
+
+msgid "Hostname"
+msgstr ""
+
+msgid "Auth Key"
+msgstr ""
+
+msgid "State Directory"
+msgstr ""
+
+msgid "Accept Routes"
+msgstr ""
+
+msgid "Exit Node"
+msgstr ""
+
+msgid "GeoSite CN (geosite_cn.mrs) Url"
+msgstr ""
+
+msgid "China IP & GeoSite CN Lists"
+msgstr ""

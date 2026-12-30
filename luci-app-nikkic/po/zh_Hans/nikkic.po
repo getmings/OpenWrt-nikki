@@ -1183,3 +1183,45 @@ msgstr "核心内存不足时会关闭连接"
 
 msgid "Subscription Name"
 msgstr "订阅名称"
+
+msgid "Update Core"
+msgstr "更新核心"
+
+msgid "Core Storage"
+msgstr "核心存储方式"
+
+msgid "Flash runs the binary directly. RAM stores a gzip-compressed copy on flash and extracts it into memory on start."
+msgstr "Flash 模式直接运行二进制文件；RAM 模式在 Flash 中保存 gzip 压缩包，启动时解压到内存中运行。"
+
+msgid "Flash"
+msgstr "Flash（闪存）"
+
+msgid "RAM"
+msgstr "RAM（内存）"
+
+msgid "Tailscale"
+msgstr "Tailscale"
+
+msgid "Uses Concord native Rust mesh.tailscale implementation. No separate shared library or LD_PRELOAD is required."
+msgstr "使用 Concord 原生 Rust 实现的 mesh.tailscale，无需额外动态库或 LD_PRELOAD。"
+
+msgid "Hostname"
+msgstr "主机名"
+
+msgid "Auth Key"
+msgstr "授权密钥"
+
+msgid "State Directory"
+msgstr "状态目录"
+
+msgid "Accept Routes"
+msgstr "接受路由"
+
+msgid "Exit Node"
+msgstr "出口节点"
+
+msgid "GeoSite CN (geosite_cn.mrs) Url"
+msgstr "GeoSite CN (geosite_cn.mrs) 下载地址"
+
+msgid "China IP & GeoSite CN Lists"
+msgstr "大陆 IP 与 geosite_cn.mrs 列表"

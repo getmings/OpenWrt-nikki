@@ -78,6 +78,13 @@ return view.extend({
             return nikkic.restart();
         };
 
+        o = s.option(form.Button, 'update_core');
+        o.inputstyle = 'positive';
+        o.inputtitle = _('Update Core');
+        o.onclick = function () {
+            return nikkic.updateCore();
+        };
+
         o = s.option(form.Button, 'update_dashboard');
         o.inputstyle = 'positive';
         o.inputtitle = _('Update Dashboard');
@@ -131,6 +138,12 @@ return view.extend({
 
         o = s.taboption('general', form.Flag, 'fast_reload', _('Fast Reload'));
         o.rmempty = false;
+
+        o = s.taboption('general', form.ListValue, 'core_storage', _('Core Storage'), _('Flash runs the binary directly. RAM stores a gzip-compressed copy on flash and extracts it into memory on start.'));
+        o.default = 'flash';
+        o.rmempty = false;
+        o.value('flash', _('Flash'));
+        o.value('ram', _('RAM'));
 
         s.tab('rlimit', _('RLIMIT Config'));
 

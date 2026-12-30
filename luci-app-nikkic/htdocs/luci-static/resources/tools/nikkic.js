@@ -183,6 +183,10 @@ return baseclass.extend({
         return this.runTask('update_china_ip');
     },
 
+    updateCore: function () {
+        return this.runTask('update_core');
+    },
+
     openDashboard: async function () {
         const profile = await callNikkicProfile({
             'external-ui-name': null,

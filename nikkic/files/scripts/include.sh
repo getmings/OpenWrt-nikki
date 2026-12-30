@@ -10,6 +10,7 @@ RUN_PROFILE_PATH="$RUN_DIR/config.yaml"
 PROVIDERS_DIR="$RUN_DIR/providers"
 RULE_PROVIDERS_DIR="$PROVIDERS_DIR/rule"
 PROXY_PROVIDERS_DIR="$PROVIDERS_DIR/proxy"
+TAILSCALE_STATE_DIR="$RUN_DIR/tailscale"
 
 # log
 LOG_DIR="/var/log/nikkic"
@@ -34,15 +35,18 @@ HIJACK_UT="$UCODE_DIR/hijack.ut"
 # scripts
 SH_DIR="$HOME_DIR/scripts"
 INCLUDE_SH="$SH_DIR/include.sh"
+CORE_SH="$SH_DIR/core.sh"
 FIREWALL_INCLUDE_SH="$SH_DIR/firewall_include.sh"
+PATCH_DASHBOARD_SH="$SH_DIR/patch_dashboard.sh"
 UPDATE_DASHBOARD_SH="$SH_DIR/update_dashboard.sh"
 UPDATE_CHINA_IP_SH="$SH_DIR/update_china_ip.sh"
-UPDATE_MMDB_SH="$SH_DIR/update_mmdb.sh"
+UPDATE_CORE_SH="$SH_DIR/update_core.sh"
 
-# nftables
+# nftables / cn-bypass seed files
 NFT_DIR="$HOME_DIR/nftables"
 GEOIP_CN_NFT="$NFT_DIR/geoip_cn.nft"
 GEOIP6_CN_NFT="$NFT_DIR/geoip6_cn.nft"
+GEOSITE_CN_MRS="$NFT_DIR/geosite_cn.mrs"
 
 # functions
 format_filesize() {
@@ -82,6 +86,12 @@ prepare_files() {
 	fi
 	if [ ! -d "$TEMP_DIR" ]; then
 		mkdir -p "$TEMP_DIR"
+	fi
+	if [ ! -d "$RULE_PROVIDERS_DIR" ]; then
+		mkdir -p "$RULE_PROVIDERS_DIR"
+	fi
+	if [ ! -d "$PROXY_PROVIDERS_DIR" ]; then
+		mkdir -p "$PROXY_PROVIDERS_DIR"
 	fi
 }
 

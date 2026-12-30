@@ -2,11 +2,12 @@
 
 # concord has no /upgrade/ui and ignores external-ui-url, so the dashboard is installed here.
 # concord reads the external-ui directory on every request, no restart is needed.
+# After extraction, patch_dashboard.sh applies Concord compatibility patches for Zashboard.
 
 . "$IPKG_INSTROOT/etc/nikkic/scripts/include.sh"
 . "$SH_DIR/download.sh"
 
-DEFAULT_UI_URL="https://github.com/Zephyruso/zashboard/releases/latest/download/dist-firasans-only.zip"
+DEFAULT_UI_URL="https://ghproxy.sectl.cn/https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip"
 
 fail() {
 	log "Dashboard" "$1"
@@ -60,7 +61,11 @@ for part in $(echo "${target#"$RUN_DIR"/}" | tr '/' ' '); do
 	[ -L "$check" ] && fail "external-ui must not go through a symlink: $check"
 done
 
-[ "$1" = "if-missing" ] && [ -f "$target/index.html" ] && exit 0
+if [ "$1" = "if-missing" ] && [ -f "$target/index.html" ]; then
+	# Ensure existing Zashboard stays patched for Concord
+	[ -x "$PATCH_DASHBOARD_SH" ] && "$PATCH_DASHBOARD_SH" "$target" || :
+	exit 0
+fi
 
 # never delete a directory that does not look like a dashboard
 if [ -d "$target" ] && [ ! -f "$target/index.html" ] && [ -n "$(ls -A "$target")" ] && [ -z "$ui_name" ]; then
@@ -76,10 +81,10 @@ log "Dashboard" "Download: $ui_url"
 archive="$TEMP_DIR/dashboard.archive"
 work="$RUN_DIR/.ui-update"
 rm -rf "$work" "$archive"
-trap 'rm -rf "$work" "$archive" "$archive.rank"' EXIT
+trap 'rm -rf "$work" "$archive"' EXIT
 mkdir -p "$work/new" || fail "Cannot create a temporary directory."
 
-download "$ui_url" "$archive" archive || fail "Download failed."
+download "$ui_url" "$archive" || fail "Download failed."
 
 if ! unzip -q "$archive" -d "$work/new" > /dev/null 2>&1; then
 	tar -xzf "$archive" -C "$work/new" > /dev/null 2>&1 || fail "Cannot extract the archive, check free space."
@@ -93,6 +98,11 @@ if [ ! -f "$root/index.html" ]; then
 	done
 fi
 [ -f "$root/index.html" ] || fail "The archive has no index.html."
+
+# apply Concord compatibility patches to Zashboard before installing
+if [ -x "$PATCH_DASHBOARD_SH" ]; then
+	"$PATCH_DASHBOARD_SH" "$root" || log "Dashboard" "Warning: patch_dashboard.sh returned non-zero."
+fi
 
 mkdir -p "$(dirname "$target")" || fail "Cannot create the parent directory."
 if [ -e "$target" ]; then

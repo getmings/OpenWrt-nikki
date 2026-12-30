@@ -54,15 +54,6 @@ make package/luci-app-nikkic/compile V=s
 
 两者默认端口、fwmark、路由表、cgroup ID 相同，**不要同时启用**。
 
-## GitHub 下载镜像
-
-启动时缺少 `Country.mmdb` 会自动下载。mmdb、面板、大陆 IP 列表依次尝试：运行中的核心代理、各镜像（按测速从快到慢）、直连。耗时和结果记录在插件日志里。
-
-- 增删镜像：改 `/etc/config/nikkic` 的 `config mirror` 段。
-- 手动重新下载 mmdb：`/etc/init.d/nikkic update_mmdb`，重启服务后生效。
-- jsDelivr 只能加速 mmdb；面板 zip 走其他代理。
-- 第三方代理可能篡改文件，只保留信得过的。
-
 ## 改了什么
 
 - 启动：`concord run -d /etc/nikkic/run`；配置测试：`concord -t -c config.yaml`。

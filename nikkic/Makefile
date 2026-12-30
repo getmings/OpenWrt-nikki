@@ -22,6 +22,7 @@ define Package/nikkic/conffiles
 /etc/nikkic/mixin.yaml
 /etc/nikkic/nftables/geoip_cn.nft
 /etc/nikkic/nftables/geoip6_cn.nft
+/etc/nikkic/nftables/geosite_cn.mrs
 endef
 
 define Package/nikkic/install
@@ -35,6 +36,9 @@ define Package/nikkic/install
 	$(INSTALL_DIR) $(1)/etc/nikkic/run/providers
 	$(INSTALL_DIR) $(1)/etc/nikkic/run/providers/rule
 	$(INSTALL_DIR) $(1)/etc/nikkic/run/providers/proxy
+	$(INSTALL_DIR) $(1)/etc/nikkic/run/tailscale
+	$(INSTALL_DIR) $(1)/usr/libexec/nikkic
+	$(INSTALL_DIR) $(1)/usr/share/nikkic
 
 	$(INSTALL_DATA) $(CURDIR)/files/mixin.yaml $(1)/etc/nikkic/mixin.yaml
 
@@ -47,11 +51,15 @@ define Package/nikkic/install
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/debug.sh $(1)/etc/nikkic/scripts/debug.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/download.sh $(1)/etc/nikkic/scripts/download.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_dashboard.sh $(1)/etc/nikkic/scripts/update_dashboard.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/core.sh $(1)/etc/nikkic/scripts/core.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/patch_dashboard.sh $(1)/etc/nikkic/scripts/patch_dashboard.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_china_ip.sh $(1)/etc/nikkic/scripts/update_china_ip.sh
-	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_mmdb.sh $(1)/etc/nikkic/scripts/update_mmdb.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_core.sh $(1)/etc/nikkic/scripts/update_core.sh
+	$(INSTALL_DATA) $(CURDIR)/files/dashboard-patches.json $(1)/usr/share/nikkic/dashboard-patches.json
 
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip_cn.nft $(1)/etc/nikkic/nftables/geoip_cn.nft
 	$(INSTALL_BIN) $(CURDIR)/files/nftables/geoip6_cn.nft $(1)/etc/nikkic/nftables/geoip6_cn.nft
+	$(INSTALL_DATA) $(CURDIR)/files/nftables/geosite_cn.mrs $(1)/etc/nikkic/nftables/geosite_cn.mrs
 
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) $(CURDIR)/files/nikkic.conf $(1)/etc/config/nikkic

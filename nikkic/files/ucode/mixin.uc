@@ -189,4 +189,16 @@ config['geox-url']['asn'] = uci.get('nikkic', 'mixin', 'geoip_asn_url');
 config['geo-auto-update'] = uci_bool(uci.get('nikkic', 'mixin', 'geox_auto_update'));
 config['geo-update-interval'] = uci_int(uci.get('nikkic', 'mixin', 'geox_update_interval'));
 
+if (uci_bool(uci.get('nikkic', 'mixin', 'tailscale_enabled'))) {
+	config['mesh'] = config['mesh'] ?? {};
+	config['mesh']['tailscale'] = {
+		enable: true,
+		hostname: uci.get('nikkic', 'mixin', 'tailscale_hostname'),
+		'auth-key': uci.get('nikkic', 'mixin', 'tailscale_auth_key'),
+		'state-dir': uci.get('nikkic', 'mixin', 'tailscale_state_dir') ?? '/etc/nikkic/run/tailscale',
+		'accept-routes': uci_bool(uci.get('nikkic', 'mixin', 'tailscale_accept_routes')),
+		'exit-node': uci.get('nikkic', 'mixin', 'tailscale_exit_node'),
+	};
+}
+
 print(trim_all(config));

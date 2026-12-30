@@ -248,7 +248,13 @@ for option in api_tls_listen api_tls_cert api_tls_key api_tls_ech_key; do
 	uci -q delete "nikkic.mixin.$option"
 done
 
-china_ip_url=$(uci -q get nikkic.proxy.china_ip_url); [ -z "$china_ip_url" ] && uci set nikkic.proxy.china_ip_url="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list"
+china_ip_url=$(uci -q get nikkic.proxy.china_ip_url); [ -z "$china_ip_url" ] && uci set nikkic.proxy.china_ip_url="https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list"
+# core storage, proxy-accelerated defaults, geosite_cn.mrs, native tailscale
+
+procd_core_storage=$(uci -q get nikkic.procd.core_storage); [ -z "$procd_core_storage" ] && uci set nikkic.procd.core_storage="flash"
+mixin_geoip_mmdb_url=$(uci -q get nikkic.mixin.geoip_mmdb_url); [ -z "$mixin_geoip_mmdb_url" ] && uci set nikkic.mixin.geoip_mmdb_url="https://ghproxy.sectl.cn/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb"
+geosite_cn_url=$(uci -q get nikkic.proxy.geosite_cn_url); [ -z "$geosite_cn_url" ] && uci set nikkic.proxy.geosite_cn_url="https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
+
 china_ip_update=$(uci -q get nikkic.proxy.china_ip_update); [ -z "$china_ip_update" ] && uci set nikkic.proxy.china_ip_update=0
 china_ip_update_cron=$(uci -q get nikkic.proxy.china_ip_update_cron); [ -z "$china_ip_update_cron" ] && uci set nikkic.proxy.china_ip_update_cron="0 4 * * *"
 
