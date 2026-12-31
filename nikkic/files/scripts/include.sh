@@ -1,0 +1,99 @@
+#!/bin/sh
+
+# paths
+HOME_DIR="/etc/nikkic"
+PROFILES_DIR="$HOME_DIR/profiles"
+SUBSCRIPTIONS_DIR="$HOME_DIR/subscriptions"
+MIXIN_FILE_PATH="$HOME_DIR/mixin.yaml"
+RUN_DIR="$HOME_DIR/run"
+RUN_PROFILE_PATH="$RUN_DIR/config.yaml"
+PROVIDERS_DIR="$RUN_DIR/providers"
+RULE_PROVIDERS_DIR="$PROVIDERS_DIR/rule"
+PROXY_PROVIDERS_DIR="$PROVIDERS_DIR/proxy"
+
+# log
+LOG_DIR="/var/log/nikkic"
+APP_LOG_PATH="$LOG_DIR/app.log"
+CORE_LOG_PATH="$LOG_DIR/core.log"
+
+# temp
+TEMP_DIR="/var/run/nikkic"
+PID_FILE_PATH="$TEMP_DIR/nikkic.pid"
+CORE_LOG_OFFSET_PATH="$TEMP_DIR/core_log.offset"
+STARTED_FLAG_PATH="$TEMP_DIR/started.flag"
+HIJACKED_FLAG_PATH="$TEMP_DIR/hijacked.flag"
+BRIDGE_NF_CALL_IPTABLES_FLAG_PATH="$TEMP_DIR/bridge_nf_call_iptables.flag"
+BRIDGE_NF_CALL_IP6TABLES_FLAG_PATH="$TEMP_DIR/bridge_nf_call_ip6tables.flag"
+
+# ucode
+UCODE_DIR="$HOME_DIR/ucode"
+INCLUDE_UC="$UCODE_DIR/include.uc"
+MIXIN_UC="$UCODE_DIR/mixin.uc"
+HIJACK_UT="$UCODE_DIR/hijack.ut"
+
+# scripts
+SH_DIR="$HOME_DIR/scripts"
+INCLUDE_SH="$SH_DIR/include.sh"
+FIREWALL_INCLUDE_SH="$SH_DIR/firewall_include.sh"
+UPDATE_DASHBOARD_SH="$SH_DIR/update_dashboard.sh"
+UPDATE_CHINA_IP_SH="$SH_DIR/update_china_ip.sh"
+
+# core
+CORE_BIN="/usr/bin/concord"
+CORE_GZ="/usr/libexec/nikkic/concord.gz"
+CORE_RAM_BIN="$TEMP_DIR/core/concord"
+CORE_SH="$SH_DIR/core.sh"
+UPDATE_CORE_SH="$SH_DIR/update_core.sh"
+ADAPT_DASHBOARD_UC="$SH_DIR/adapt_dashboard.uc"
+CN_DOMAIN_PATH="$RULE_PROVIDERS_DIR/nikkic-cn-domain.mrs"
+TAILSCALE_UNAVAILABLE_FLAG_PATH="$TEMP_DIR/tailscale.unavailable"
+
+# nftables
+NFT_DIR="$HOME_DIR/nftables"
+GEOIP_CN_NFT="$NFT_DIR/geoip_cn.nft"
+GEOIP6_CN_NFT="$NFT_DIR/geoip6_cn.nft"
+
+# functions
+format_filesize() {
+	local b; b=1
+	local kb; kb=$((b * 1024))
+	local mb; mb=$((kb * 1024))
+	local gb; gb=$((mb * 1024))
+	local tb; tb=$((gb * 1024))
+	local pb; pb=$((tb * 1024))
+	local size; size="$1"
+	if [ -n "$size" ]; then
+		if [ "$size" -lt "$kb" ]; then
+			echo "$(awk "BEGIN {print $size / $b}") B"
+		elif [ "$size" -lt "$mb" ]; then
+			echo "$(awk "BEGIN {print $size / $kb}") KB"
+		elif [ "$size" -lt "$gb" ]; then
+			echo "$(awk "BEGIN {print $size / $mb}") MB"
+		elif [ "$size" -lt "$tb" ]; then
+			echo "$(awk "BEGIN {print $size / $gb}") GB"
+		elif [ "$size" -lt "$pb" ]; then
+			echo "$(awk "BEGIN {print $size / $tb}") TB"
+		else
+			echo "$(awk "BEGIN {print $size / $pb}") PB"
+		fi
+	fi
+}
+
+prepare_files() {
+	if [ ! -d "$LOG_DIR" ]; then
+		mkdir -p "$LOG_DIR"
+	fi
+	if [ ! -f "$APP_LOG_PATH" ]; then
+		touch "$APP_LOG_PATH"
+	fi
+	if [ ! -f "$CORE_LOG_PATH" ]; then
+		touch "$CORE_LOG_PATH"
+	fi
+	if [ ! -d "$TEMP_DIR" ]; then
+		mkdir -p "$TEMP_DIR"
+	fi
+}
+
+log() {
+	echo "[$(date "+%Y-%m-%d %H:%M:%S")] [$1] $2" >> "$APP_LOG_PATH"
+}

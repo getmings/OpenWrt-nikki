@@ -1,0 +1,39 @@
+{
+    "luci-app-nikkic": {
+        "description": "Grant access to nikkic procedures",
+        "read": {
+            "uci": [ "nikkic" ],
+            "ubus": {
+                "rc": [ "*" ],
+                "luci.nikkic": [ "*" ]
+            },
+            "file": {
+                "/etc/nikkic/profiles/*.yaml": ["read"],
+                "/etc/nikkic/profiles/*.yml": ["read"],
+                "/etc/nikkic/subscriptions/*.yaml": ["read"],
+                "/etc/nikkic/subscriptions/*.yml": ["read"],
+                "/etc/nikkic/mixin.yaml": ["read"],
+                "/etc/nikkic/run/config.yaml": ["read"],
+                "/etc/nikkic/run/providers/rule/*": ["read"],
+                "/etc/nikkic/run/providers/proxy/*": ["read"],
+                "/var/log/nikkic/*.log": ["read"],
+                "/tmp/log/nikkic/*.log": ["read"]
+            }
+        },
+        "write": {
+            "uci": [ "nikkic" ],
+            "file": {
+                "/etc/nikkic/profiles/*.yaml": ["write"],
+                "/etc/nikkic/profiles/*.yml": ["write"],
+                "/etc/nikkic/subscriptions/*.yaml": ["write"],
+                "/etc/nikkic/subscriptions/*.yml": ["write"],
+                "/etc/nikkic/mixin.yaml": ["write"],
+                "/etc/nikkic/run/config.yaml": ["write"],
+                "/etc/nikkic/run/providers/rule/*": ["write"],
+                "/etc/nikkic/run/providers/proxy/*": ["write"],
+                "/var/log/nikkic/*.log": ["write"],
+                "/tmp/log/nikkic/*.log": ["write"]
+            }
+        }
+    }
+}
