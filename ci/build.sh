@@ -132,7 +132,7 @@ step "config"
 	fi
 } > .config
 
-make defconfig
+make defconfig V=s
 
 for pkg in "${PKG_LIST[@]}"; do
 	grep -q "^CONFIG_PACKAGE_${pkg}=m" .config || {
