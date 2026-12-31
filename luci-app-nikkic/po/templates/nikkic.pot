@@ -1281,3 +1281,24 @@ msgstr ""
 
 msgid "Continue"
 msgstr ""
+
+msgid "Preparing the download…"
+msgstr ""
+
+msgid "Verifying…"
+msgstr ""
+
+msgid "Installing, do not power off the router."
+msgstr ""
+
+msgid "Restarting the service…"
+msgstr ""
+
+msgid "Downloading"
+msgstr ""
+
+msgid "Through the core proxy:"
+msgstr ""
+
+msgid "Direct request:"
+msgstr ""

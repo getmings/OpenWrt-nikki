@@ -1213,3 +1213,24 @@ msgstr "Установленное ядро отсутствует или пов
 
 msgid "Continue"
 msgstr "Продолжить"
+
+msgid "Preparing the download…"
+msgstr "Подготовка загрузки…"
+
+msgid "Verifying…"
+msgstr "Проверка…"
+
+msgid "Installing, do not power off the router."
+msgstr "Установка, не выключайте роутер."
+
+msgid "Restarting the service…"
+msgstr "Перезапуск службы…"
+
+msgid "Downloading"
+msgstr "Загрузка"
+
+msgid "Through the core proxy:"
+msgstr "Через прокси ядра:"
+
+msgid "Direct request:"
+msgstr "Прямой запрос:"

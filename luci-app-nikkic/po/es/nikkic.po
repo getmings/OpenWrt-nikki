@@ -1214,3 +1214,24 @@ msgstr "El núcleo instalado falta o está dañado."
 
 msgid "Continue"
 msgstr "Continuar"
+
+msgid "Preparing the download…"
+msgstr "Preparando la descarga…"
+
+msgid "Verifying…"
+msgstr "Verificando…"
+
+msgid "Installing, do not power off the router."
+msgstr "Instalando, no apague el router."
+
+msgid "Restarting the service…"
+msgstr "Reiniciando el servicio…"
+
+msgid "Downloading"
+msgstr "Descargando"
+
+msgid "Through the core proxy:"
+msgstr "A través del proxy del núcleo:"
+
+msgid "Direct request:"
+msgstr "Petición directa:"

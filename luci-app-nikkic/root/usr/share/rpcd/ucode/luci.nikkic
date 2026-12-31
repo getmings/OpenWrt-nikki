@@ -117,6 +117,12 @@ const methods = {
 			return { status: trim(readfile(`/var/run/nikkic/${task}.status`) ?? '') };
 		}
 	},
+	update_progress: {
+		call: function() {
+			const fields = split(trim(readfile('/var/run/nikkic/update_core.progress') ?? ''), '|');
+			return { phase: fields[0] ?? '', done: +(fields[1] || 0), total: +(fields[2] || 0), route: fields[3] ?? '', url: fields[4] ?? '' };
+		}
+	},
 	get_identifiers: {
 		call: function() {
 			const users = filter(get_users(), (x) => x != '');

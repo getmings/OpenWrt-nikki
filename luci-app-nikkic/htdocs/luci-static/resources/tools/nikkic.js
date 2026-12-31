@@ -67,6 +67,12 @@ const callNikkicTaskStatus = rpc.declare({
     expect: { '': {} }
 });
 
+const callNikkicUpdateProgress = rpc.declare({
+    object: 'luci.nikkic',
+    method: 'update_progress',
+    expect: { '': {} }
+});
+
 const callNikkicGetIdentifiers = rpc.declare({
     object: 'luci.nikkic',
     method: 'get_identifiers',
@@ -159,11 +165,14 @@ return baseclass.extend({
         return callNikkicUpdateSubscription(section_id);
     },
 
-    waitTask: async function (task) {
+    waitTask: async function (task, onTick) {
         const started = await callNikkicRunTask(task);
         let status = started?.success ? 'running' : 'failed';
         for (let i = 0; i < 450 && status === 'running'; i++) {
             await new Promise(function (resolve) { window.setTimeout(resolve, 2000); });
+            if (onTick) {
+                await onTick();
+            }
             status = (await callNikkicTaskStatus(task))?.status ?? '';
         }
         return status;
@@ -189,7 +198,55 @@ return baseclass.extend({
         return this.runTask('update_dashboard');
     },
 
+    // a notification with a progress bar, the page stays usable underneath
+    installCore: async function (task) {
+        const text = E('p', _('Preparing the download…'));
+        const fill = E('div', { style: 'width: 0%' });
+        const bar = E('div', { class: 'cbi-progressbar', title: '' }, fill);
+        const link = E('p', { style: 'word-break: break-all' });
+        const box = ui.addNotification(_('Update Core'), [text, bar, link], 'info');
+
+        const phases = {
+            verify: _('Verifying…'),
+            install: _('Installing, do not power off the router.'),
+            restart: _('Restarting the service…')
+        };
+        const mib = function (bytes) { return (bytes / 1048576).toFixed(1) + ' MiB'; };
+
+        this.updating = true;
+        try {
+            const result = await this.waitTask(task, async function () {
+                const p = await L.resolveDefault(callNikkicUpdateProgress(), {});
+                if (!p.phase) {
+                    return;
+                }
+                if (p.phase === 'download') {
+                    const percent = p.total ? Math.min(100, Math.floor(p.done * 100 / p.total)) : null;
+                    text.textContent = `${_('Downloading')} ${percent !== null ? percent + '%' : ''} (${mib(p.done)}${p.total ? ' / ' + mib(p.total) : ''})`;
+                    fill.style.width = `${percent ?? 0}%`;
+                    bar.setAttribute('title', percent !== null ? `${percent}%` : mib(p.done));
+                } else {
+                    text.textContent = phases[p.phase] ?? '';
+                    fill.style.width = '100%';
+                    bar.setAttribute('title', '100%');
+                }
+                if (p.url) {
+                    link.textContent = `${p.route === 'proxy' ? _('Through the core proxy:') : _('Direct request:')} ${p.url}`;
+                }
+            });
+            box?.remove();
+            this.notifyTask(result);
+            return result;
+        } finally {
+            this.updating = false;
+        }
+    },
+
     updateCore: async function () {
+        if (this.updating) {
+            return;
+        }
+
         const status = await this.waitTask('check_core');
         const [state, latest, current] = status.split(' ');
         if (!['available', 'latest', 'broken'].includes(state)) {
@@ -198,14 +255,10 @@ return baseclass.extend({
         }
 
         const install = async () => {
-            ui.showModal(_('Update Core'), [
-                E('p', { class: 'spinning' }, _('Downloading and installing, do not power off the router.'))
-            ]);
-            const result = await this.waitTask(state === 'latest' ? 'reinstall_core' : 'update_core');
             ui.hideModal();
-            this.notifyTask(result);
+            const result = await this.installCore(state === 'latest' ? 'reinstall_core' : 'update_core');
             if (result === 'success') {
-                window.setTimeout(function () { window.location.reload(); }, 3000);
+                window.setTimeout(function () { window.location.reload(); }, 5000);
             }
         };
 

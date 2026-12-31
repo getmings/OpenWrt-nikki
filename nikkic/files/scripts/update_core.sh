@@ -30,6 +30,14 @@ flock -n 9 || {
 	exit 0
 }
 
+progress="$TEMP_DIR/update_core.progress"
+rm -f "$progress"
+
+# set_progress <phase> [downloaded bytes] [total bytes] [route] [link]
+set_progress() {
+	echo "$1|$2|$3|$4|$5" > "$progress.new" && mv -f "$progress.new" "$progress"
+}
+
 set_status "$task" "running"
 
 case "$(uname -m)" in
@@ -105,9 +113,33 @@ check_space "$work" 67108864 || fail "$SPACE_ERROR"
 log "Core Update" "Download: $tag"
 url="$RELEASES/download/$(printf '%s' "$tag" | sed 's/+/%2B/g')/$file"
 
+# size the server announced for the file, empty while unknown
+announced_size() {
+	cat "$work/headers" 2>/dev/null | tr -d '\r' | awk '
+		/^HTTP/ { ok = ($2 == 200); size = "" }
+		ok && tolower($1) == "content-length:" { size = $2 }
+		END { print size }'
+}
+
 # fetch_core <prefix>: the download counts only if it matches the checksum
 fetch_core() {
-	download "$1$url" "$work/concord" 134217728 || return 1
+	local link pid start size route
+	link="$1$url"
+	rm -f "$work/concord" "$work/headers" "$work/route"
+	log "Core Update" "Download link: $link"
+	start=$(date +%s)
+	DOWNLOAD_HEADERS="$work/headers" DOWNLOAD_ROUTE="$work/route" download "$link" "$work/concord" 134217728 600 &
+	pid=$!
+	while kill -0 "$pid" 2>/dev/null; do
+		size=$(cat "$work/concord" 2>/dev/null | wc -c)
+		set_progress download "${size:-0}" "$(announced_size)" "$(cat "$work/route" 2>/dev/null)" "$link"
+		sleep 1
+	done
+	wait "$pid" || { log "Core Update" "Download from this link failed."; return 1; }
+	size=$(wc -c < "$work/concord")
+	route=$(cat "$work/route" 2>/dev/null)
+	log "Core Update" "Downloaded $((size / 1024)) KiB in $(($(date +%s) - start)) s ($route)."
+	set_progress verify "$size" "$size" "$route" "$link"
 	[ "$(sha256sum "$work/concord" | cut -d ' ' -f 1)" = "$expected" ] && return 0
 	log "Core Update" "Checksum mismatch."
 	return 1
@@ -128,6 +160,8 @@ fi
 running=0
 [ -f "$STARTED_FLAG_PATH" ] && running=1
 
+set_progress install
+
 # keep a working old core in RAM until the new one is known to start
 previous=""
 if "$CORE_BIN" --version > /dev/null 2>&1; then
@@ -138,6 +172,7 @@ fi
 "$CORE_SH" install "$work/concord" 9>&- || fail "Cannot install the new core, the old one is kept."
 
 if [ "$running" = 1 ]; then
+	set_progress restart
 	/etc/init.d/nikkic restart 9>&-
 	sleep 5
 	if ! pidof concord > /dev/null; then

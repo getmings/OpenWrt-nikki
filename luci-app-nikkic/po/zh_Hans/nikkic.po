@@ -1288,3 +1288,24 @@ msgstr "当前核心缺失或损坏，是否继续下载安装？"
 
 msgid "Continue"
 msgstr "继续"
+
+msgid "Preparing the download…"
+msgstr "正在准备下载…"
+
+msgid "Verifying…"
+msgstr "正在校验…"
+
+msgid "Installing, do not power off the router."
+msgstr "正在安装，请勿断电。"
+
+msgid "Restarting the service…"
+msgstr "正在重启服务…"
+
+msgid "Downloading"
+msgstr "正在下载"
+
+msgid "Through the core proxy:"
+msgstr "经核心代理："
+
+msgid "Direct request:"
+msgstr "直接请求："
