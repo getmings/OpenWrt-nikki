@@ -194,8 +194,9 @@ jobs:
           SDK_DIR: ${{ runner.temp }}/sdk
           FEED_DIR: ${{ github.workspace }}
           OUT_DIR: ${{ github.workspace }}/out
-          CACHE_DIR: ${{ env.HOME }}/owrt-cache
-        run: bash ci/build.sh
+        run: |
+          mkdir -p "$HOME/owrt-cache"
+          CACHE_DIR="$HOME/owrt-cache" bash ci/build.sh
 
       - uses: actions/cache/save@v4
         if: success()
