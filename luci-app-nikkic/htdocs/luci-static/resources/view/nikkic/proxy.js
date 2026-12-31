@@ -16,6 +16,9 @@ return view.extend({
         ]);
     },
     render: function (data) {
+        // the only place an accelerator is written down is /etc/config/nikkic
+        const mirror = uci.get('nikkic', 'config', 'core_mirror');
+
         const hosts = data[1].hosts;
         const networks = data[2];
         const users = data[3]?.users ?? [];
@@ -181,12 +184,16 @@ return view.extend({
 
         o = s.taboption('bypass', form.Value, 'china_ip_url', _('China IP List Url'));
         o.rmempty = false;
-        o.value('https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list', _('MetaCubeX - default, accelerated'));
+        if (mirror) {
+            o.value(mirror + 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list', _('MetaCubeX - accelerated'));
+        }
         o.value('https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list', _('MetaCubeX - direct'));
 
         o = s.taboption('bypass', form.Value, 'china_domain_url', _('China Domain List Url (geosite_cn.mrs)'));
         o.rmempty = false;
-        o.value('https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs', _('MetaCubeX - default, accelerated'));
+        if (mirror) {
+            o.value(mirror + 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs', _('MetaCubeX - accelerated'));
+        }
         o.value('https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs', _('MetaCubeX - direct'));
 
         o = s.taboption('bypass', form.Flag, 'china_ip_update', _('Scheduled China List Update'));

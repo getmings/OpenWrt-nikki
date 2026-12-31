@@ -5,7 +5,7 @@
 . "$IPKG_INSTROOT/etc/nikkic/scripts/include.sh"
 . "$SH_DIR/download.sh"
 
-PREFIX="https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo"
+PREFIX="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo"
 DEFAULT_URL="$PREFIX/geoip/cn.list"
 DEFAULT_DOMAIN_URL="$PREFIX/geosite/cn.mrs"
 
@@ -115,7 +115,7 @@ update_domain() {
 	fi
 	save "$work/cn.mrs" "$CN_DOMAIN_PATH" || { echo "Cannot save the domain list."; return 1; }
 	refresh_provider
-	log "China List" "Domain list updated."
+	log "China List" "Domain list updated: $size bytes."
 }
 
 for task in update_ip update_domain; do

@@ -11,7 +11,7 @@ endif
 
 # tag v0.1.1+3 -> version and file names 0.1.1.3
 PKG_VERSION:=$(subst +,.,$(patsubst v%,%,$(CONCORD_TAG)))
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_LICENSE:=GPL-3.0-or-later
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -32,7 +32,7 @@ define Package/concord
 endef
 
 define Package/concord/description
-  Prebuilt upstream release of the Concord proxy core.
+  Prebuilt upstream release of the Concord proxy core, shipped compressed.
 endef
 
 # Downloads are checked against SHA256SUMS of the same release, so there is no hash to maintain.
@@ -43,6 +43,10 @@ define Build/Prepare
 endef
 
 define Build/Compile
+	gzip -9 -n -c $(PKG_BUILD_DIR)/concord > $(PKG_BUILD_DIR)/concord.gz
+	sha256sum $(PKG_BUILD_DIR)/concord | cut -d ' ' -f 1 > $(PKG_BUILD_DIR)/concord.gz.sha256
+	wc -c < $(PKG_BUILD_DIR)/concord > $(PKG_BUILD_DIR)/concord.gz.size
+	echo $(PKG_VERSION) | cut -d . -f 1-3 > $(PKG_BUILD_DIR)/concord.gz.version
 endef
 
 # keep the upstream binary as released
@@ -51,7 +55,11 @@ RSTRIP:=:
 
 define Package/concord/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/concord $(1)/usr/bin/concord
+	$(INSTALL_DIR) $(1)/usr/libexec/nikkic
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/concord.gz $(PKG_BUILD_DIR)/concord.gz.sha256 \
+		$(PKG_BUILD_DIR)/concord.gz.size $(PKG_BUILD_DIR)/concord.gz.version $(1)/usr/libexec/nikkic/
+	# nikkic unpacks the core into RAM (or back to flash, as configured) when it starts
+	$(LN) /var/run/nikkic/core/concord $(1)/usr/bin/concord
 endef
 
 $(eval $(call BuildPackage,concord))

@@ -1184,14 +1184,8 @@ msgstr "核心内存不足时会关闭连接"
 msgid "Subscription Name"
 msgstr "订阅名称"
 
-msgid "Zashboard (CDN Fonts) - default, accelerated"
-msgstr "Zashboard (CDN Fonts) 默认（代理加速）"
-
 msgid "Zashboard (CDN Fonts) - direct"
 msgstr "Zashboard (CDN Fonts)（直连）"
-
-msgid "geoip.metadb - default, accelerated"
-msgstr "geoip.metadb 默认（代理加速）"
 
 msgid "geoip.metadb - direct"
 msgstr "geoip.metadb（直连）"
@@ -1223,9 +1217,6 @@ msgstr "中国大陆域名返回真实 IP"
 msgid "Adds geosite_cn.mrs to the Fake-IP filter so that the IP bypass can match these domains."
 msgstr "将 geosite_cn.mrs 加入 Fake-IP 过滤，让 IP 绕过能匹配这些域名。"
 
-msgid "MetaCubeX - default, accelerated"
-msgstr "MetaCubeX 默认（代理加速）"
-
 msgid "MetaCubeX - direct"
 msgstr "MetaCubeX（直连）"
 
@@ -1250,8 +1241,23 @@ msgstr "核心存储方式"
 msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory."
 msgstr "RAM 模式在闪存中保存压缩副本，启动时解压到内存。节省闪存，约多占用 40 MiB 内存。"
 
-msgid "Core Download Mirror"
-msgstr "核心下载镜像"
+msgid "RAM (memory)"
+msgstr "RAM（内存）"
 
-msgid "Used when GitHub cannot be reached for the core file. Checksums always come from GitHub."
-msgstr "无法从 GitHub 下载核心文件时使用。校验值始终从 GitHub 获取。"
+msgid "Flash (storage)"
+msgstr "Flash（闪存）"
+
+msgid "Zashboard (CDN Fonts) - accelerated"
+msgstr "Zashboard (CDN Fonts)（代理加速）"
+
+msgid "geoip.metadb - accelerated"
+msgstr "geoip.metadb（代理加速）"
+
+msgid "MetaCubeX - accelerated"
+msgstr "MetaCubeX（代理加速）"
+
+msgid "GitHub Accelerator Prefix"
+msgstr "GitHub 加速前缀"
+
+msgid "Used for the accelerated choices in the address lists, and as the fallback for core downloads."
+msgstr "用于各地址下拉框里的加速选项，以及核心下载失败时的备用。"

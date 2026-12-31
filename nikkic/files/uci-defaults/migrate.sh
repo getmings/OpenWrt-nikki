@@ -248,27 +248,20 @@ for option in api_tls_listen api_tls_cert api_tls_key api_tls_ech_key; do
 	uci -q delete "nikkic.mixin.$option"
 done
 
-proxy_prefix="https://ghproxy.sectl.cn/"
+# only fill in what is missing, with direct addresses: accelerators belong in the config file alone
 rules_url="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo"
 
-# previous defaults move to the accelerated ones, addresses chosen by the user stay
-china_ip_url=$(uci -q get nikkic.proxy.china_ip_url)
-case "$china_ip_url" in
-	""|"https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.list") uci set nikkic.proxy.china_ip_url="$proxy_prefix$rules_url/geoip/cn.list" ;;
-esac
-[ -z "$(uci -q get nikkic.proxy.china_domain_url)" ] && uci set nikkic.proxy.china_domain_url="$proxy_prefix$rules_url/geosite/cn.mrs"
-[ -z "$(uci -q get nikkic.proxy.bypass_china_mainland_domain)" ] && uci set nikkic.proxy.bypass_china_mainland_domain=1
-china_ip_update=$(uci -q get nikkic.proxy.china_ip_update); [ -z "$china_ip_update" ] && uci set nikkic.proxy.china_ip_update=0
-china_ip_update_cron=$(uci -q get nikkic.proxy.china_ip_update_cron); [ -z "$china_ip_update_cron" ] && uci set nikkic.proxy.china_ip_update_cron="0 3 * * *"
+set_missing() {
+	[ -n "$(uci -q get "$1")" ] || uci set "$1=$2"
+}
 
-ui_url=$(uci -q get nikkic.mixin.ui_url)
-[ "$ui_url" = "${proxy_prefix}https://github.com/Zephyruso/zashboard/releases/latest/download/dist-pingfang-only.zip" ] &&
-	uci set nikkic.mixin.ui_url="${proxy_prefix}https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip"
-[ -z "$(uci -q get nikkic.mixin.geoip_mmdb_url)" ] &&
-	uci set nikkic.mixin.geoip_mmdb_url="${proxy_prefix}https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb"
-
-[ -z "$(uci -q get nikkic.procd.core_storage)" ] && uci set nikkic.procd.core_storage=flash
-[ -z "$(uci -q get nikkic.config.core_mirror)" ] && uci set nikkic.config.core_mirror="$proxy_prefix"
+set_missing nikkic.proxy.china_ip_url "$rules_url/geoip/cn.list"
+set_missing nikkic.proxy.china_domain_url "$rules_url/geosite/cn.mrs"
+set_missing nikkic.proxy.bypass_china_mainland_domain 1
+set_missing nikkic.proxy.china_ip_update 0
+set_missing nikkic.proxy.china_ip_update_cron "0 3 * * 0"
+set_missing nikkic.mixin.geoip_mmdb_url "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb"
+set_missing nikkic.procd.core_storage ram
 
 # commit
 uci commit nikkic

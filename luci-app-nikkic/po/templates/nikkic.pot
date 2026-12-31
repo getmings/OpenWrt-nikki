@@ -1177,13 +1177,7 @@ msgstr ""
 msgid "Subscription Name"
 msgstr ""
 
-msgid "Zashboard (CDN Fonts) - default, accelerated"
-msgstr ""
-
 msgid "Zashboard (CDN Fonts) - direct"
-msgstr ""
-
-msgid "geoip.metadb - default, accelerated"
 msgstr ""
 
 msgid "geoip.metadb - direct"
@@ -1216,9 +1210,6 @@ msgstr ""
 msgid "Adds geosite_cn.mrs to the Fake-IP filter so that the IP bypass can match these domains."
 msgstr ""
 
-msgid "MetaCubeX - default, accelerated"
-msgstr ""
-
 msgid "MetaCubeX - direct"
 msgstr ""
 
@@ -1243,8 +1234,23 @@ msgstr ""
 msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory."
 msgstr ""
 
-msgid "Core Download Mirror"
+msgid "RAM (memory)"
 msgstr ""
 
-msgid "Used when GitHub cannot be reached for the core file. Checksums always come from GitHub."
+msgid "Flash (storage)"
+msgstr ""
+
+msgid "Zashboard (CDN Fonts) - accelerated"
+msgstr ""
+
+msgid "geoip.metadb - accelerated"
+msgstr ""
+
+msgid "MetaCubeX - accelerated"
+msgstr ""
+
+msgid "GitHub Accelerator Prefix"
+msgstr ""
+
+msgid "Used for the accelerated choices in the address lists, and as the fallback for core downloads."
 msgstr ""

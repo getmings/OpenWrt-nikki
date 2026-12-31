@@ -11,8 +11,8 @@ Actions -> build -> Run workflow：
 |---|---|
 | plugin | 要编译的包名，空格分隔，默认 `luci-app-nikkic`（依赖的同仓库包会一起编） |
 | source / source_ref | 其他插件仓库的 Git 地址和分支，留空编译本仓库 |
-| arch | all / x86_64 / aarch64_cortex-a53 / a73 / a76 / generic |
-| version | all / 25.12（apk）/ 24.10（ipk） |
+| arch | 全部 / x86_64 / aarch64_cortex-a53 / a73 / a76 / generic |
+| version | 全部 / 25.12（apk）/ 24.10（ipk） |
 | build_deps | 同时编译依赖。C/Go/Rust 插件按需勾选，nikkic 不需要 |
 | concord_tag | 留空取最新版 |
 | publish | 发布到 Release |

@@ -8,7 +8,7 @@
 . "$SH_DIR/download.sh"
 . "$SH_DIR/space.sh"
 
-DEFAULT_UI_URL="https://ghproxy.sectl.cn/https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip"
+DEFAULT_UI_URL="https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip"
 
 fail() {
 	log "Dashboard" "$1"

@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nikkic
 PKG_VERSION:=2026.12.31
-PKG_RELEASE:=1
+PKG_RELEASE:=3
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -22,7 +22,6 @@ define Package/nikkic/conffiles
 /etc/nikkic/mixin.yaml
 /etc/nikkic/nftables/geoip_cn.nft
 /etc/nikkic/nftables/geoip6_cn.nft
-/etc/nikkic/nftables/geosite_cn.mrs
 endef
 
 define Package/nikkic/install
@@ -80,7 +79,7 @@ endef
 define Package/nikkic/prerm
 #!/bin/sh
 # leave the concord package with a real executable again
-if [ -z $${IPKG_INSTROOT} ]; then
+if [ -z $${IPKG_INSTROOT} ] && [ "$$PKG_UPGRADE" != 1 ]; then
 	/etc/nikkic/scripts/core.sh flash
 fi
 exit 0

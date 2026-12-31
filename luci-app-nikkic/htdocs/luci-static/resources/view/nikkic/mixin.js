@@ -16,6 +16,9 @@ return view.extend({
         ]);
     },
     render: function (data) {
+        // the only place an accelerator is written down is /etc/config/nikkic
+        const mirror = uci.get('nikkic', 'config', 'core_mirror');
+
         const networks = data[1];
 
         let m, s, o, so;
@@ -102,7 +105,9 @@ return view.extend({
 
         o = s.taboption('external_control', form.Value, 'ui_url', _('UI Url'));
         o.placeholder = _('Unmodified');
-        o.value('https://ghproxy.sectl.cn/https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip', _('Zashboard (CDN Fonts) - default, accelerated'));
+        if (mirror) {
+            o.value(mirror + 'https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip', _('Zashboard (CDN Fonts) - accelerated'));
+        }
         o.value('https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip', _('Zashboard (CDN Fonts) - direct'));
         o.value('https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip', 'MetaCubeXD');
         o.value('https://github.com/MetaCubeX/Yacd-meta/archive/refs/heads/gh-pages.zip', 'YACD');
@@ -583,7 +588,9 @@ return view.extend({
 
         o = s.taboption('geox', form.Value, 'geoip_mmdb_url', _('GeoIP(MMDB) Url'));
         o.placeholder = _('Unmodified');
-        o.value('https://ghproxy.sectl.cn/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb', _('geoip.metadb - default, accelerated'));
+        if (mirror) {
+            o.value(mirror + 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb', _('geoip.metadb - accelerated'));
+        }
         o.value('https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb', _('geoip.metadb - direct'));
 
         o = s.taboption('geox', form.Value, 'geoip_asn_url', _('GeoIP(ASN) Url'));

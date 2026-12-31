@@ -1,49 +1,49 @@
-name: build
+name: 编译插件
 
 on:
   workflow_dispatch:
     inputs:
       plugin:
-        description: Package names to build (space separated)
+        description: 要编译的插件包名（多个用空格分隔）
         type: string
         default: luci-app-nikkic
       source:
-        description: Git URL of the package repository (empty = this repository)
+        description: 插件源码地址（Git 仓库，留空编译本仓库）
         type: string
         required: false
       source_ref:
-        description: Branch or tag of that repository (empty = default branch)
+        description: 插件源码分支或标签（留空用默认分支）
         type: string
         required: false
       arch:
-        description: CPU
+        description: CPU 架构
         type: choice
-        default: all
+        default: 全部
         options:
-          - all
+          - 全部
           - x86_64
           - aarch64_cortex-a53
           - aarch64_cortex-a73
           - aarch64_cortex-a76
           - aarch64_generic
       version:
-        description: OpenWrt (24.10 builds ipk, 25.12 apk)
+        description: OpenWrt 版本（24.10 出 ipk，25.12 出 apk）
         type: choice
-        default: all
+        default: 全部
         options:
-          - all
+          - 全部
           - "25.12"
           - "24.10"
       build_deps:
-        description: Compile dependencies too (for C/Go/Rust plugins)
+        description: 同时编译依赖（C/Go/Rust 插件需要时勾选）
         type: boolean
         default: false
       concord_tag:
-        description: Concord release, e.g. v0.1.1+3 (empty = latest)
+        description: Concord 核心版本，如 v0.1.1+3（留空取最新）
         type: string
         required: false
       publish:
-        description: Publish a GitHub Release
+        description: 发布到 GitHub Release
         type: boolean
         default: false
   push:
@@ -63,6 +63,7 @@ env:
 
 jobs:
   prepare:
+    name: 准备
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
@@ -74,8 +75,8 @@ jobs:
       - id: matrix
         env:
           PLUGIN: ${{ inputs.plugin || env.DEFAULT_PLUGIN }}
-          ARCH: ${{ inputs.arch || 'all' }}
-          VERSION: ${{ inputs.version || 'all' }}
+          ARCH: ${{ inputs.arch || '全部' }}
+          VERSION: ${{ inputs.version || '全部' }}
         run: |
           [[ "$PLUGIN" =~ ^[A-Za-z0-9._+\ -]+$ ]] || { echo "::error::Invalid package name"; exit 1; }
           echo "plugin=$PLUGIN" >> "$GITHUB_OUTPUT"
@@ -87,8 +88,8 @@ jobs:
               { arch: "aarch64_cortex-a73", flags: "-O2 -pipe -mcpu=cortex-a73" },
               { arch: "aarch64_cortex-a76", flags: "-O2 -pipe -mcpu=cortex-a76" },
               { arch: "aarch64_generic", flags: "-O2 -pipe -mcpu=generic" }
-            ] | map(select($arch == "all" or .arch == $arch)),
-            version: ["25.12", "24.10"] | map(select($version == "all" or . == $version))
+            ] | map(select($arch == "全部" or .arch == $arch)),
+            version: ["25.12", "24.10"] | map(select($version == "全部" or . == $version))
           }')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
@@ -107,7 +108,7 @@ jobs:
 
   build:
     needs: prepare
-    name: ${{ matrix.target.arch }} ${{ matrix.version }}
+    name: 编译 ${{ matrix.target.arch }} ${{ matrix.version }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -118,21 +119,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch the plugin repository
+      - name: 拉取插件源码
         if: ${{ inputs.source }}
         env:
           SOURCE: ${{ inputs.source }}
           SOURCE_REF: ${{ inputs.source_ref }}
         run: git clone --depth 1 --recurse-submodules ${SOURCE_REF:+--branch "$SOURCE_REF"} -- "$SOURCE" "$RUNNER_TEMP/source"
 
-      - name: Install build tools
+      - name: 安装编译工具
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential gawk gettext git libncurses-dev libssl-dev \
             python3 python3-setuptools rsync swig unzip wget xsltproc zlib1g-dev zstd file
 
       # official x86 SDK: the file name carries the gcc version, so read it from sha256sums
-      - name: Locate the SDK
+      - name: 定位 SDK
         id: sdk
         env:
           ARCH: ${{ matrix.target.arch }}
@@ -166,7 +167,7 @@ jobs:
           key: dl-${{ matrix.target.arch }}-${{ matrix.version }}-${{ github.run_id }}
           restore-keys: dl-${{ matrix.target.arch }}-${{ matrix.version }}-
 
-      - name: Unpack the SDK
+      - name: 下载并解压 SDK
         env:
           URL: ${{ steps.sdk.outputs.url }}
           SUM: ${{ steps.sdk.outputs.sum }}
@@ -176,7 +177,7 @@ jobs:
           mkdir ~/sdk
           tar --zstd -xf ~/sdk.tar.zst -C ~/sdk --strip-components=1
 
-      - name: Build
+      - name: 编译
         env:
           PLUGINS: ${{ needs.prepare.outputs.plugin }}
           BUILD_DEPS: ${{ inputs.build_deps }}
@@ -189,7 +190,7 @@ jobs:
           [ -z "$EXTERNAL" ] || src="$RUNNER_TEMP/source"
           SDK_DIR=~/sdk SRC_DIR="$src" OUT_DIR="$GITHUB_WORKSPACE/out" DL_DIR=~/dl bash ci/build.sh
 
-      - name: Name the artifact
+      - name: 生成产物名称
         id: name
         env:
           PLUGINS: ${{ needs.prepare.outputs.plugin }}
@@ -202,6 +203,7 @@ jobs:
           if-no-files-found: error
 
   release:
+    name: 发布
     needs: [prepare, build]
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-24.04
@@ -212,7 +214,7 @@ jobs:
         with:
           path: artifacts
 
-      - name: Publish
+      - name: 发布 Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

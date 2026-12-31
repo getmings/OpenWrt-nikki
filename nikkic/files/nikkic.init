@@ -129,7 +129,7 @@ start_service() {
 	config_get_bool bypass_cn4 "proxy" "bypass_china_mainland_ip" 0
 	config_get_bool bypass_cn6 "proxy" "bypass_china_mainland_ip6" 0
 	config_get_bool bypass_cn_domain "proxy" "bypass_china_mainland_domain" 0
-	config_get china_domain_url "proxy" "china_domain_url" "https://ghproxy.sectl.cn/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
+	config_get china_domain_url "proxy" "china_domain_url" "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
 	# get profile
 	local profile_type; profile_type=$(echo "$profile" | cut -d ':' -f 1)
 	local profile_id; profile_id=$(echo "$profile" | cut -d ':' -f 2)
@@ -500,7 +500,7 @@ inject_china_domain() {
 		cp "$NFT_DIR/geosite_cn.mrs" "$CN_DOMAIN_PATH"
 	fi
 	CN_URL="$1" yq -M -i '
-		.rule-providers.nikkic-cn-domain = {"type": "http", "behavior": "domain", "format": "mrs", "url": strenv(CN_URL), "path": "./providers/rule/nikkic-cn-domain.mrs", "interval": 86400} |
+		.rule-providers.nikkic-cn-domain = {"type": "http", "behavior": "domain", "format": "mrs", "url": strenv(CN_URL), "path": "./providers/rule/nikkic-cn-domain.mrs", "interval": 604800} |
 		.dns.fake-ip-filter = ((.dns.fake-ip-filter // []) + ["rule-set:nikkic-cn-domain"] | unique)
 	' "$RUN_PROFILE_PATH"
 }

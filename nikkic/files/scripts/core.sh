@@ -83,7 +83,7 @@ to_flash() {
 configured_mode() {
 	local mode
 	mode=$(uci -q get nikkic.procd.core_storage)
-	[ "$mode" = "ram" ] && echo ram || echo flash
+	[ "$mode" = "flash" ] && echo flash || echo ram
 }
 
 # make the files match the configured mode
