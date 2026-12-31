@@ -159,15 +159,21 @@ return baseclass.extend({
         return callNikkicUpdateSubscription(section_id);
     },
 
-    runTask: async function (task) {
+    waitTask: async function (task) {
         const started = await callNikkicRunTask(task);
         let status = started?.success ? 'running' : 'failed';
-        for (let i = 0; i < 300 && status === 'running'; i++) {
+        for (let i = 0; i < 450 && status === 'running'; i++) {
             await new Promise(function (resolve) { window.setTimeout(resolve, 2000); });
             status = (await callNikkicTaskStatus(task))?.status ?? '';
         }
+        return status;
+    },
+
+    notifyTask: function (status) {
         if (status === 'success') {
             ui.addNotification(null, E('p', _('Update successful.')), 'info');
+        } else if (status.startsWith('latest ')) {
+            ui.addNotification(null, E('p', `${_('Already the latest version:')} ${status.substring(7)}`), 'info');
         } else if (status === 'running') {
             ui.addNotification(null, E('p', _('Still running, check the app log.')), 'warning');
         } else {
@@ -175,13 +181,43 @@ return baseclass.extend({
         }
     },
 
+    runTask: async function (task) {
+        this.notifyTask(await this.waitTask(task));
+    },
+
     updateDashboard: function () {
         return this.runTask('update_dashboard');
     },
 
     updateCore: async function () {
-        await this.runTask('update_core');
-        window.setTimeout(function () { window.location.reload(); }, 3000);
+        const status = await this.waitTask('check_core');
+        if (!status.startsWith('available ')) {
+            this.notifyTask(status);
+            return;
+        }
+
+        const [, latest, current] = status.split(' ');
+        const install = async () => {
+            ui.showModal(_('Update Core'), [
+                E('p', { class: 'spinning' }, _('Downloading and installing, do not power off the router.'))
+            ]);
+            const result = await this.waitTask('update_core');
+            ui.hideModal();
+            this.notifyTask(result);
+            if (result === 'success') {
+                window.setTimeout(function () { window.location.reload(); }, 3000);
+            }
+        };
+
+        ui.showModal(_('New core version available'), [
+            E('p', `${_('Installed:')} ${current}`),
+            E('p', `${_('Latest:')} ${latest}`),
+            E('div', { class: 'right' }, [
+                E('button', { class: 'btn', click: ui.hideModal }, _('Cancel')),
+                ' ',
+                E('button', { class: 'btn cbi-button-positive', click: install }, _('Update'))
+            ])
+        ]);
     },
 
     updateChinaIP: function () {

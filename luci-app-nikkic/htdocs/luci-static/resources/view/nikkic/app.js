@@ -132,7 +132,7 @@ return view.extend({
         o = s.option(form.Flag, 'core_only', _('Core Only'));
         o.rmempty = false;
 
-        o = s.option(form.Value, 'core_mirror', _('GitHub Accelerator Prefix'), _('Used for the accelerated choices in the address lists, and as the fallback for core downloads.'));
+        o = s.option(form.Value, 'core_mirror', _('GitHub Accelerator Prefix'), _('Used for the accelerated choices in the address lists, and as the fallback for core version checks and downloads.'));
         o.placeholder = 'https://example.com/';
 
         s = m.section(form.NamedSection, 'procd', 'procd', _('procd Config'));
@@ -142,7 +142,7 @@ return view.extend({
         o = s.taboption('general', form.Flag, 'fast_reload', _('Fast Reload'));
         o.rmempty = false;
 
-        o = s.taboption('general', form.ListValue, 'core_storage', _('Core Storage'), _('RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory.'));
+        o = s.taboption('general', form.ListValue, 'core_storage', _('Core Storage'), _('RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes.'));
         o.value('ram', _('RAM (memory)'));
         o.value('flash', _('Flash (storage)'));
         o.default = 'ram';

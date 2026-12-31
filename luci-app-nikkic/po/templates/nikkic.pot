@@ -1231,7 +1231,7 @@ msgstr ""
 msgid "Core Storage"
 msgstr ""
 
-msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory."
+msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes."
 msgstr ""
 
 msgid "RAM (memory)"
@@ -1252,5 +1252,23 @@ msgstr ""
 msgid "GitHub Accelerator Prefix"
 msgstr ""
 
-msgid "Used for the accelerated choices in the address lists, and as the fallback for core downloads."
+msgid "Used for the accelerated choices in the address lists, and as the fallback for core version checks and downloads."
+msgstr ""
+
+msgid "Already the latest version:"
+msgstr ""
+
+msgid "Downloading and installing, do not power off the router."
+msgstr ""
+
+msgid "New core version available"
+msgstr ""
+
+msgid "Installed:"
+msgstr ""
+
+msgid "Latest:"
+msgstr ""
+
+msgid "Cancel"
 msgstr ""

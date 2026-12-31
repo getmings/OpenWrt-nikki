@@ -1181,3 +1181,27 @@ msgstr ""
 
 msgid "Connections are closed when the core runs short of memory"
 msgstr ""
+
+msgid "Used for the accelerated choices in the address lists, and as the fallback for core version checks and downloads."
+msgstr "Se usa en las opciones aceleradas de las listas de direcciones y como alternativa para comprobar y descargar el núcleo."
+
+msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes."
+msgstr "El modo RAM guarda una copia comprimida en la memoria flash y la descomprime al iniciar. Ahorra flash y usa unos 40 MiB más de memoria. En ambos modos las actualizaciones se guardan en la flash."
+
+msgid "Already the latest version:"
+msgstr "Ya es la última versión:"
+
+msgid "Downloading and installing, do not power off the router."
+msgstr "Descargando e instalando, no apague el router."
+
+msgid "New core version available"
+msgstr "Nueva versión del núcleo disponible"
+
+msgid "Installed:"
+msgstr "Instalada:"
+
+msgid "Latest:"
+msgstr "Última:"
+
+msgid "Cancel"
+msgstr "Cancelar"

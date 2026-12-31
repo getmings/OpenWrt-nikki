@@ -1238,8 +1238,8 @@ msgstr "更新核心"
 msgid "Core Storage"
 msgstr "核心存储方式"
 
-msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory."
-msgstr "RAM 模式在闪存中保存压缩副本，启动时解压到内存。节省闪存，约多占用 40 MiB 内存。"
+msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes."
+msgstr "内存模式在闪存中保存压缩副本，启动时解压到内存。节省闪存，约多占用 40 MiB 内存。两种模式下更新都会写入闪存，重启不丢失。"
 
 msgid "RAM (memory)"
 msgstr "RAM（内存）"
@@ -1259,5 +1259,23 @@ msgstr "MetaCubeX（代理加速）"
 msgid "GitHub Accelerator Prefix"
 msgstr "GitHub 加速前缀"
 
-msgid "Used for the accelerated choices in the address lists, and as the fallback for core downloads."
-msgstr "用于各地址下拉框里的加速选项，以及核心下载失败时的备用。"
+msgid "Used for the accelerated choices in the address lists, and as the fallback for core version checks and downloads."
+msgstr "用于各地址下拉框里的加速选项，以及核心版本检测和下载失败时的备用。"
+
+msgid "Already the latest version:"
+msgstr "已是最新版本："
+
+msgid "Downloading and installing, do not power off the router."
+msgstr "正在下载并安装，请勿断电。"
+
+msgid "New core version available"
+msgstr "发现新的核心版本"
+
+msgid "Installed:"
+msgstr "当前版本："
+
+msgid "Latest:"
+msgstr "最新版本："
+
+msgid "Cancel"
+msgstr "取消"

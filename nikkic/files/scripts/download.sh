@@ -13,30 +13,22 @@ core_proxy() {
 	[ "$port" = "0" ] && port=""
 }
 
-# download <url> <output file> [max bytes]
+# download <url> <output file> [max bytes] [timeout seconds]
 # goes through the running core first (github is often unreachable directly), then directly
+# a transfer below 1 KiB/s for 30 seconds is given up, so a fallback is not kept waiting
 download() {
-	local url output max port auth
+	local url output max timeout port auth
 	url="$1"
 	output="$2"
 	max="${3:-52428800}"
+	timeout="${4:-300}"
 	core_proxy
 	if [ -n "$port" ]; then
-		if curl -s -f -L --max-filesize "$max" --connect-timeout 10 -m 300 -x "http://127.0.0.1:$port" ${auth:+--proxy-user "$auth"} -o "$output" "$url"; then
+		if curl -s -f -L --max-filesize "$max" --connect-timeout 10 -m "$timeout" -Y 1024 -y 30 -x "http://127.0.0.1:$port" ${auth:+--proxy-user "$auth"} -o "$output" "$url"; then
 			return 0
 		fi
 	fi
-	curl -s -f -L --max-filesize "$max" --connect-timeout 15 -m 300 --retry 1 -o "$output" "$url"
-}
-
-# effective_url <url>: where redirects end up
-effective_url() {
-	local port auth
-	core_proxy
-	if [ -n "$port" ]; then
-		curl -s -f -L --connect-timeout 10 -m 30 -x "http://127.0.0.1:$port" ${auth:+--proxy-user "$auth"} -o /dev/null -w '%{url_effective}' "$1" && return 0
-	fi
-	curl -s -f -L --connect-timeout 15 -m 30 -o /dev/null -w '%{url_effective}' "$1"
+	curl -s -f -L --max-filesize "$max" --connect-timeout 15 -m "$timeout" -Y 1024 -y 30 -o "$output" "$url"
 }
 
 # set_status <task> <text>
