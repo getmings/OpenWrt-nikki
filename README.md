@@ -7,19 +7,24 @@
 
 1. 新建 GitHub 仓库，把本目录全部内容（包括隐藏的 `.github`）推到默认分支。
 2. Actions -> build -> Run workflow：
-   - arch：x86_64 / aarch64_cortex-a53 / a72 / a76 / generic / all
-   - branch：openwrt-25.12（apk）/ openwrt-24.10（ipk）/ SNAPSHOT / all-releases
-   - concord_tag：留空取最新版
-   - publish：勾选则发布到 Release
+   - `packages`：要编译的包名（空格分隔），默认 `concord nikkic luci-app-nikkic`；改为其他插件包名即可通用编译
+   - `arch`：`aarch64_cortex-a53` / `aarch64_cortex-a73` / `aarch64_cortex-a76` / `aarch64_generic` / `x86_64` / `all-aarch64` / `all`
+   - `branch`：`openwrt-25.12`（apk）/ `openwrt-24.10`（ipk）/ `all-releases`
+   - `langs`：LuCI 语言（空格分隔；英文内置），默认 `zh_Hans`（仅中英）
+   - `concord_tag`：留空取最新版（仅在 `packages` 包含 `concord` 时生效）
+   - `publish`：勾选则发布到 Release
 3. 在运行页面的 Artifacts 下载。推送 `v*` 标签会编译全部架构的 24.10 和 25.12 并发布。
 
-CPU 架构查看：`. /etc/openwrt_release; echo $DISTRIB_ARCH`。列表里没有的 aarch64 型号，在 `build.yml` 里加一行即可。
+SDK 来源（直接下载解压，不再依赖 Docker 镜像）：
 
-加速方式：
+- `aarch64`（25.12 / 24.10）：使用自定义 Release 地址的 `mediatek-filogic` SDK，所有 aarch64 优化变体共用这两个包。
+- `x86_64`（25.12 / 24.10）：直接下载 OpenWrt 官方默认 SDK（无镜像）。
 
-- 主要靠 `NO_DEPS=1`：不现场编译 yq（也就不用编 Go），这些依赖由路由器从官方源安装。
-- 缓存 feeds、下载文件和 LuCI 主机工具，按架构、版本、SDK 镜像摘要区分。首次运行没有缓存；SDK 镜像更新后缓存自动作废。
-- SDK 镜像本身每次仍要拉取。
+通用编译说明：
+
+- `ci/build.sh` 不再写死 `nikkic`/`concord`，只需在 `build.yml` 顶部 `DEFAULT_PACKAGES` 或手动触发时修改 `packages` 即可复用。
+- 自动检测 `luci-*` 包并按 `langs` 启用对应语言包（`luci-i18n-<name>-*`）。
+- 保留 `NO_DEPS=1` 并缓存 `feeds`、`dl` 与 LuCI 主机工具。
 
 安装（先把产物传到路由器）：
 
