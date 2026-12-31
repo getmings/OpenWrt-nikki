@@ -191,17 +191,17 @@ return baseclass.extend({
 
     updateCore: async function () {
         const status = await this.waitTask('check_core');
-        if (!status.startsWith('available ')) {
+        const [state, latest, current] = status.split(' ');
+        if (!['available', 'latest', 'broken'].includes(state)) {
             this.notifyTask(status);
             return;
         }
 
-        const [, latest, current] = status.split(' ');
         const install = async () => {
             ui.showModal(_('Update Core'), [
                 E('p', { class: 'spinning' }, _('Downloading and installing, do not power off the router.'))
             ]);
-            const result = await this.waitTask('update_core');
+            const result = await this.waitTask(state === 'latest' ? 'reinstall_core' : 'update_core');
             ui.hideModal();
             this.notifyTask(result);
             if (result === 'success') {
@@ -209,13 +209,24 @@ return baseclass.extend({
             }
         };
 
-        ui.showModal(_('New core version available'), [
-            E('p', `${_('Installed:')} ${current}`),
-            E('p', `${_('Latest:')} ${latest}`),
+        let title = _('New core version available');
+        let lines = [`${_('Installed:')} ${current}`, `${_('Latest:')} ${latest}`];
+        let action = _('Update');
+        if (state === 'latest') {
+            title = _('Update Core');
+            lines = [`${_('Already the latest version:')} ${latest}`, _('Download and install it again?')];
+        } else if (state === 'broken') {
+            title = _('Update Core');
+            lines = [_('The installed core is missing or damaged.'), `${_('Latest:')} ${latest}`];
+            action = _('Continue');
+        }
+
+        ui.showModal(title, [
+            ...lines.map(function (line) { return E('p', line); }),
             E('div', { class: 'right' }, [
                 E('button', { class: 'btn', click: ui.hideModal }, _('Cancel')),
                 ' ',
-                E('button', { class: 'btn cbi-button-positive', click: install }, _('Update'))
+                E('button', { class: 'btn cbi-button-positive', click: install }, action)
             ])
         ]);
     },

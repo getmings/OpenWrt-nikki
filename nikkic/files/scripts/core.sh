@@ -108,7 +108,13 @@ prepare_files
 
 case "$1" in
 	hash)
-		if is_ram; then cat "$CORE_GZ.sha256"; else hash_of "$CORE_BIN"; fi
+		# prints nothing when the stored core is missing or damaged, the record alone does not count
+		if is_ram; then
+			hash=$(cat "$CORE_GZ.sha256" 2>/dev/null)
+			[ -n "$hash" ] && [ "$(gzip -dc "$CORE_GZ" 2>/dev/null | sha256sum | cut -d ' ' -f 1)" = "$hash" ] && echo "$hash"
+		elif [ -f "$CORE_BIN" ]; then
+			hash_of "$CORE_BIN"
+		fi
 		exit 0
 	;;
 	version)

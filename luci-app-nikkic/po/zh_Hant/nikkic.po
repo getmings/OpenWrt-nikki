@@ -1259,8 +1259,8 @@ msgstr "MetaCubeX（代理加速）"
 msgid "GitHub Accelerator Prefix"
 msgstr "GitHub 加速前綴"
 
-msgid "Used for the accelerated choices in the address lists, and as the fallback for core version checks and downloads."
-msgstr "用於各位址下拉選單中的加速選項，以及核心版本檢查與下載失敗時的備援。"
+msgid "Used for the accelerated choices in the address lists. Core version checks and downloads use it first, then GitHub."
+msgstr "用於各位址下拉選單中的加速選項。核心版本檢查與下載優先使用它，失敗再直連 GitHub。"
 
 msgid "Already the latest version:"
 msgstr "已是最新版本："
@@ -1279,3 +1279,12 @@ msgstr "最新版本："
 
 msgid "Cancel"
 msgstr "取消"
+
+msgid "Download and install it again?"
+msgstr "是否重新下載安裝？"
+
+msgid "The installed core is missing or damaged."
+msgstr "目前核心遺失或損壞，是否繼續下載安裝？"
+
+msgid "Continue"
+msgstr "繼續"

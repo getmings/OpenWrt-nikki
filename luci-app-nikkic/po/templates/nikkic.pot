@@ -1252,7 +1252,7 @@ msgstr ""
 msgid "GitHub Accelerator Prefix"
 msgstr ""
 
-msgid "Used for the accelerated choices in the address lists, and as the fallback for core version checks and downloads."
+msgid "Used for the accelerated choices in the address lists. Core version checks and downloads use it first, then GitHub."
 msgstr ""
 
 msgid "Already the latest version:"
@@ -1271,4 +1271,13 @@ msgid "Latest:"
 msgstr ""
 
 msgid "Cancel"
+msgstr ""
+
+msgid "Download and install it again?"
+msgstr ""
+
+msgid "The installed core is missing or damaged."
+msgstr ""
+
+msgid "Continue"
 msgstr ""

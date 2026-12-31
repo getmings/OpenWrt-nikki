@@ -1,8 +1,9 @@
 #!/bin/sh
 
 # install the latest upstream release of the original concord core
-# usage: update_core.sh [check]
-#   check only reports: "latest <tag>" or "available <tag> <current version>"
+# usage: update_core.sh [check|force]
+#   check only reports: "latest <tag>", "available <tag> <current version>" or "broken <tag>"
+#   force installs even when the core is already up to date
 
 . "$IPKG_INSTROOT/etc/nikkic/scripts/include.sh"
 . "$SH_DIR/download.sh"
@@ -13,6 +14,7 @@ RELEASES="https://github.com/$REPO/releases"
 
 task="update_core"
 [ "$1" = "check" ] && task="check_core"
+[ "$1" = "force" ] && task="reinstall_core"
 
 fail() {
 	log "Core Update" "$1"
@@ -24,7 +26,7 @@ prepare_files
 
 exec 9> "$TEMP_DIR/update_core.lock"
 flock -n 9 || {
-	[ "$task" = "check_core" ] && set_status "$task" "failed: Another core update is running."
+	[ "$task" != "update_core" ] && set_status "$task" "failed: Another core update is running."
 	exit 0
 }
 
@@ -55,34 +57,49 @@ fetch_sums() {
 	file="${line##* }"
 }
 
-# github first; the mirror only when github cannot be reached
-source=""
-if ! fetch_sums ""; then
-	[ -n "$mirror" ] || fail "Cannot download the checksums from GitHub, set a GitHub accelerator prefix."
-	log "Core Update" "GitHub is unreachable, using the accelerator for the version and checksums."
-	fetch_sums "$mirror" || fail "Cannot download the checksums from GitHub or the accelerator."
+# the accelerator first when one is set, github as the fallback
+source="direct"
+if [ -n "$mirror" ] && fetch_sums "$mirror"; then
 	source="mirror"
+elif ! fetch_sums ""; then
+	fail "Cannot download the checksums from the accelerator or GitHub."
 fi
+log "Core Update" "Version and checksums from: $source."
 
 # concord-v0.1.1.3-... -> tag v0.1.1+3
 version="${file#concord-v}"
 version="${version%%-*}"
 tag="v$(printf '%s' "$version" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+)\.([0-9]+)$/\1+\2/')"
 
-if [ "$("$CORE_SH" hash)" = "$expected" ]; then
-	log "Core Update" "Already up to date: $tag."
-	set_status "$task" "latest $tag"
-	exit 0
-fi
+installed=$("$CORE_SH" hash)
 
 if [ "$task" = "check_core" ]; then
+	if [ -z "$installed" ]; then
+		log "Core Update" "The installed core is missing or damaged, latest release: $tag."
+		set_status "$task" "broken $tag"
+		exit 0
+	fi
+	# restore the copy in RAM if it was removed
+	"$CORE_SH" ensure 9>&-
+	if [ "$installed" = "$expected" ]; then
+		log "Core Update" "Already up to date: $tag."
+		set_status "$task" "latest $tag"
+		exit 0
+	fi
 	current=$("$CORE_SH" version 2>/dev/null | grep -o -E '[0-9]+(\.[0-9]+)+(\+[0-9]+)?' | head -n 1)
 	log "Core Update" "New release: $tag, installed: ${current:-unknown}."
 	set_status "$task" "available $tag ${current:-unknown}"
 	exit 0
 fi
 
-"$CORE_SH" apply 9>&- || fail "Cannot prepare the current core."
+if [ "$task" = "update_core" ] && [ "$installed" = "$expected" ]; then
+	log "Core Update" "Already up to date: $tag."
+	set_status "$task" "success"
+	exit 0
+fi
+
+# a damaged core must not stand in the way of installing a good one
+"$CORE_SH" apply 9>&- || log "Core Update" "The current core cannot be prepared, installing a new one."
 
 check_space "$work" 67108864 || fail "$SPACE_ERROR"
 log "Core Update" "Download: $tag"
@@ -100,9 +117,7 @@ fetch_core() {
 if [ "$source" = "mirror" ]; then
 	fetch_core "$mirror" || fetch_core "" || fail "Download failed."
 elif ! fetch_core ""; then
-	[ -n "$mirror" ] || fail "Download failed."
-	log "Core Update" "Direct download failed, trying the accelerator."
-	fetch_core "$mirror" || fail "Download failed."
+	[ -n "$mirror" ] && fetch_core "$mirror" || fail "Download failed."
 fi
 chmod 755 "$work/concord"
 "$work/concord" --version > /dev/null 2>&1 || fail "The new core does not run on this system."
@@ -113,20 +128,25 @@ fi
 running=0
 [ -f "$STARTED_FLAG_PATH" ] && running=1
 
-# keep the old core in RAM until the new one is known to start
-check_space "$work" "$(wc -c < "$CORE_BIN")" || fail "$SPACE_ERROR"
-cp "$CORE_BIN" "$work/previous" || fail "Cannot back up the current core."
+# keep a working old core in RAM until the new one is known to start
+previous=""
+if "$CORE_BIN" --version > /dev/null 2>&1; then
+	check_space "$work" "$(wc -c < "$CORE_BIN")" || fail "$SPACE_ERROR"
+	cp "$CORE_BIN" "$work/previous" || fail "Cannot back up the current core."
+	previous="$work/previous"
+fi
 "$CORE_SH" install "$work/concord" 9>&- || fail "Cannot install the new core, the old one is kept."
 
 if [ "$running" = 1 ]; then
 	/etc/init.d/nikkic restart 9>&-
 	sleep 5
 	if ! pidof concord > /dev/null; then
-		"$CORE_SH" install "$work/previous" 9>&-
+		[ -n "$previous" ] || fail "The new core did not stay running, there was no old core to restore."
+		"$CORE_SH" install "$previous" 9>&-
 		/etc/init.d/nikkic restart 9>&-
 		fail "The new core did not stay running, the old one is restored."
 	fi
 fi
 
 log "Core Update" "Update successful: $tag."
-set_status "update_core" "success"
+set_status "$task" "success"

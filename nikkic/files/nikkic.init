@@ -13,6 +13,7 @@ extra_command 'clear_logs' 'Clear logs if size exceeds the limit'
 extra_command 'update_dashboard' 'Download and install the dashboard'
 extra_command 'update_china_ip' 'Update China mainland IP and domain lists'
 extra_command 'update_core' 'Update the concord core'
+extra_command 'reinstall_core' 'Download and install the latest concord core again'
 extra_command 'check_core' 'Check for a new concord core'
 
 boot_func() {
@@ -523,6 +524,10 @@ update_dashboard() {
 
 update_china_ip() {
 	"$UPDATE_CHINA_IP_SH"
+}
+
+reinstall_core() {
+	"$UPDATE_CORE_SH" force
 }
 
 check_core() {

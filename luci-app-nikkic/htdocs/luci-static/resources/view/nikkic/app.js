@@ -132,7 +132,7 @@ return view.extend({
         o = s.option(form.Flag, 'core_only', _('Core Only'));
         o.rmempty = false;
 
-        o = s.option(form.Value, 'core_mirror', _('GitHub Accelerator Prefix'), _('Used for the accelerated choices in the address lists, and as the fallback for core version checks and downloads.'));
+        o = s.option(form.Value, 'core_mirror', _('GitHub Accelerator Prefix'), _('Used for the accelerated choices in the address lists. Core version checks and downloads use it first, then GitHub.'));
         o.placeholder = 'https://example.com/';
 
         s = m.section(form.NamedSection, 'procd', 'procd', _('procd Config'));

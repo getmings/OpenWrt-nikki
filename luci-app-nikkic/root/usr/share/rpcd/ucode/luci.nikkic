@@ -5,7 +5,7 @@
 import { access, popen, readfile, writefile } from 'fs';
 import { get_users, get_groups, get_cgroups, load_profile, shellquote } from '/etc/nikkic/ucode/include.uc';
 
-const tasks = ['update_dashboard', 'update_china_ip', 'update_core', 'check_core'];
+const tasks = ['update_dashboard', 'update_china_ip', 'update_core', 'check_core', 'reinstall_core'];
 
 const methods = {
 	version: {

@@ -1181,8 +1181,8 @@ msgstr ""
 msgid "Connections are closed when the core runs short of memory"
 msgstr ""
 
-msgid "Used for the accelerated choices in the address lists, and as the fallback for core version checks and downloads."
-msgstr "Используется для ускоренных вариантов в списках адресов и как запасной путь для проверки версии и загрузки ядра."
+msgid "Used for the accelerated choices in the address lists. Core version checks and downloads use it first, then GitHub."
+msgstr "Используется для ускоренных вариантов в списках адресов. Проверка и загрузка ядра идут сначала через него, затем через GitHub."
 
 msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes."
 msgstr "В режиме ОЗУ во флеш-памяти хранится сжатая копия, которая распаковывается при запуске. Экономит флеш, требует примерно на 40 МиБ больше памяти. В обоих режимах обновления сохраняются во флеш."
@@ -1204,3 +1204,12 @@ msgstr "Последняя:"
 
 msgid "Cancel"
 msgstr "Отмена"
+
+msgid "Download and install it again?"
+msgstr "Скачать и установить заново?"
+
+msgid "The installed core is missing or damaged."
+msgstr "Установленное ядро отсутствует или повреждено."
+
+msgid "Continue"
+msgstr "Продолжить"
