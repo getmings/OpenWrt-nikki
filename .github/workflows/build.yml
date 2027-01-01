@@ -1,34 +1,53 @@
-name: build
+name: 编译插件
 
 on:
   workflow_dispatch:
     inputs:
+      plugin:
+        description: 要编译的插件包名（多个用空格分隔）
+        type: string
+        default: luci-app-nikkic
+      source:
+        description: 插件源码地址（Git 仓库，留空编译本仓库）
+        type: string
+        required: false
+      source_ref:
+        description: 插件源码分支或标签（留空用默认分支）
+        type: string
+        required: false
       arch:
-        description: CPU architecture
+        description: CPU 架构
         type: choice
-        default: x86_64
+        default: aarch64_cortex-a53
         options:
+          - 全部
           - x86_64
           - aarch64_cortex-a53
-          - aarch64_cortex-a72
+          - aarch64_cortex-a73
           - aarch64_cortex-a76
           - aarch64_generic
-          - all
-      branch:
-        description: OpenWrt version (24.10 builds ipk, others apk)
+      version:
+        description: OpenWrt 版本（24.10 出 ipk，25.12 出 apk）
         type: choice
-        default: openwrt-25.12
+        default: 25.12
         options:
-          - openwrt-25.12
-          - openwrt-24.10
-          - SNAPSHOT
-          - all-releases
+          - 全部
+          - "25.12"
+          - "24.10"
+      build_deps:
+        description: 同时编译依赖（C/Go/Rust 插件需要时勾选）
+        type: boolean
+        default: false
+      with_concord:
+        description: 同时编译打包 concord 核心包（不勾选则在 LuCI 里下载核心）
+        type: boolean
+        default: false
       concord_tag:
-        description: Concord release, e.g. v0.1.1+3 (empty = latest)
+        description: Concord 核心版本，如 v0.1.1+3（留空取最新）
         type: string
         required: false
       publish:
-        description: Publish a GitHub Release
+        description: 发布到 GitHub Release
         type: boolean
         default: false
   push:
@@ -37,37 +56,56 @@ on:
 permissions:
   contents: read
 
+env:
+  # used when a tag is pushed
+  DEFAULT_PLUGIN: luci-app-nikkic
+  # SDKs: change these lines for a new OpenWrt release
+  X86_RELEASE_2512: "25.12.7"
+  X86_RELEASE_2410: "24.10.8"
+  ARM_SDK_2512: https://github.com/getmings/files123/releases/download/openwrt-sdk/openwrt-sdk-25.12.7-mediatek-filogic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+  ARM_SDK_2410: https://github.com/getmings/files123/releases/download/openwrt-sdk/openwrt-sdk-24.10.8-mediatek-filogic_gcc-13.3.0_musl.Linux-x86_64.tar.zst
+
 jobs:
   prepare:
+    name: 准备
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      plugin: ${{ steps.matrix.outputs.plugin }}
       concord_tag: ${{ steps.concord.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
 
       - id: matrix
         env:
-          ARCH: ${{ inputs.arch || 'all' }}
-          BRANCH: ${{ inputs.branch || 'all-releases' }}
+          PLUGIN: ${{ inputs.plugin || env.DEFAULT_PLUGIN }}
+          WITH_CONCORD: ${{ inputs.with_concord }}
+          ARCH: ${{ inputs.arch || '全部' }}
+          VERSION: ${{ inputs.version || '全部' }}
         run: |
-          if [ "$ARCH" = all ]; then
-            arch='["x86_64","aarch64_cortex-a53","aarch64_cortex-a72","aarch64_cortex-a76","aarch64_generic"]'
-          else
-            arch="[\"$ARCH\"]"
-          fi
-          if [ "$BRANCH" = all-releases ]; then
-            branch='["openwrt-24.10","openwrt-25.12"]'
-          else
-            branch="[\"$BRANCH\"]"
-          fi
-          echo "matrix={\"arch\":$arch,\"branch\":$branch}" >> "$GITHUB_OUTPUT"
+          [[ "$PLUGIN" =~ ^[A-Za-z0-9._+\ -]+$ ]] || { echo "::error::Invalid package name"; exit 1; }
+          [ "$WITH_CONCORD" != true ] || PLUGIN="$PLUGIN concord"
+          echo "plugin=$PLUGIN" >> "$GITHUB_OUTPUT"
+          # flags: any ARMv8 core runs a53 and generic code, a76 code needs ARMv8.2
+          matrix=$(jq -cn --arg arch "$ARCH" --arg version "$VERSION" '{
+            target: [
+              { arch: "x86_64", flags: "" },
+              { arch: "aarch64_cortex-a53", flags: "-O2 -pipe -mcpu=cortex-a53" },
+              { arch: "aarch64_cortex-a73", flags: "-O2 -pipe -mcpu=cortex-a73" },
+              { arch: "aarch64_cortex-a76", flags: "-O2 -pipe -mcpu=cortex-a76" },
+              { arch: "aarch64_generic", flags: "-O2 -pipe -mcpu=generic" }
+            ] | map(select($arch == "全部" or .arch == $arch)),
+            version: ["25.12", "24.10"] | map(select($version == "全部" or . == $version))
+          }')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
       # looked up once so that every architecture gets the same core
       - id: concord
+        if: ${{ !inputs.source && inputs.with_concord }}
         env:
           REQUESTED: ${{ inputs.concord_tag }}
         run: |
+          [ -f concord/latest.sh ] || exit 0
           tag="$REQUESTED"
           [ -n "$tag" ] || tag=$(sh concord/latest.sh concord-net/concord "$RUNNER_TEMP/concord-latest")
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\+[0-9]+)?$ ]] || { echo "::error::Unexpected tag: $tag"; exit 1; }
@@ -76,61 +114,102 @@ jobs:
 
   build:
     needs: prepare
+    name: 编译 ${{ matrix.target.arch }} ${{ matrix.version }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     env:
-      IMAGE: ghcr.io/openwrt/sdk:${{ matrix.arch }}-${{ matrix.branch }}
       CONCORD_TAG: ${{ needs.prepare.outputs.concord_tag }}
     steps:
       - uses: actions/checkout@v4
 
-      # host tools are only valid for the SDK they were built with, so the image is part of the key
-      - id: image
+      - name: 拉取插件源码
+        if: ${{ inputs.source }}
+        env:
+          SOURCE: ${{ inputs.source }}
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: git clone --depth 1 --recurse-submodules ${SOURCE_REF:+--branch "$SOURCE_REF"} -- "$SOURCE" "$RUNNER_TEMP/source"
+
+      - name: 安装编译工具
         run: |
-          docker pull "$IMAGE"
-          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
-          echo "digest=${digest##*:}" >> "$GITHUB_OUTPUT"
+          sudo apt-get update
+          sudo apt-get install -y build-essential gawk gettext git libncurses-dev libssl-dev \
+            python3 python3-setuptools rsync swig unzip wget xsltproc zlib1g-dev zstd file
 
-      - uses: actions/cache/restore@v4
-        id: cache
-        with:
-          path: ~/owrt-cache
-          key: owrt-${{ matrix.arch }}-${{ matrix.branch }}-${{ steps.image.outputs.digest }}-${{ github.run_id }}
-          restore-keys: owrt-${{ matrix.arch }}-${{ matrix.branch }}-${{ steps.image.outputs.digest }}-
-
-      - name: Build
+      # official x86 SDK: the file name carries the gcc version, so read it from sha256sums
+      - name: 定位 SDK
+        id: sdk
+        env:
+          ARCH: ${{ matrix.target.arch }}
+          VERSION: ${{ matrix.version }}
         run: |
-          mkdir -p ~/owrt-cache/dl out
-          # the SDK user is uid 1000
-          sudo chown -R 1000:1000 ~/owrt-cache out
-          docker run --rm \
-            -e CONCORD_TAG \
-            -v "$PWD:/feed:ro" \
-            -v "$PWD/out:/out" \
-            -v "$HOME/owrt-cache:/cache" \
-            -v "$HOME/owrt-cache/dl:/builder/dl" \
-            "$IMAGE" bash /feed/ci/build.sh
+          key=${VERSION/./}
+          if [ "$ARCH" = x86_64 ]; then
+            release_var=X86_RELEASE_$key
+            base=https://downloads.openwrt.org/releases/${!release_var}/targets/x86/64
+            line=$(curl -fsSL --retry 5 "$base/sha256sums" | grep 'openwrt-sdk-.*\.tar\.zst$')
+            url=$base/${line##*\*}
+            sum=${line%% *}
+          else
+            url_var=ARM_SDK_$key
+            url=${!url_var}
+            sum=
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "sum=$sum" >> "$GITHUB_OUTPUT"
+          echo "key=$(printf '%s' "$url $sum" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Hand the files back to the runner
-        if: always()
-        run: sudo chown -R "$(id -u):$(id -g)" ~/owrt-cache out || true
-
-      - uses: actions/cache/save@v4
-        if: success()
+      # the official server is slow, so the SDK archive is kept between runs
+      - uses: actions/cache@v4
         with:
-          path: ~/owrt-cache
-          key: ${{ steps.cache.outputs.cache-primary-key }}
+          path: ~/sdk.tar.zst
+          key: sdk-${{ steps.sdk.outputs.key }}
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/dl
+          key: dl-${{ matrix.target.arch }}-${{ matrix.version }}-${{ github.run_id }}
+          restore-keys: dl-${{ matrix.target.arch }}-${{ matrix.version }}-
+
+      - name: 下载并解压 SDK
+        env:
+          URL: ${{ steps.sdk.outputs.url }}
+          SUM: ${{ steps.sdk.outputs.sum }}
+        run: |
+          [ -f ~/sdk.tar.zst ] || curl -fL --retry 5 --retry-all-errors -o ~/sdk.tar.zst "$URL"
+          [ -z "$SUM" ] || echo "$SUM  $HOME/sdk.tar.zst" | sha256sum -c
+          mkdir ~/sdk
+          tar --zstd -xf ~/sdk.tar.zst -C ~/sdk --strip-components=1
+
+      - name: 编译
+        env:
+          PLUGINS: ${{ needs.prepare.outputs.plugin }}
+          BUILD_DEPS: ${{ inputs.build_deps }}
+          # x86 keeps the SDK's own architecture and flags
+          PKG_ARCH: ${{ matrix.target.flags != '' && matrix.target.arch || '' }}
+          CPU_FLAGS: ${{ matrix.target.flags }}
+          EXTERNAL: ${{ inputs.source }}
+        run: |
+          src="$GITHUB_WORKSPACE"
+          [ -z "$EXTERNAL" ] || src="$RUNNER_TEMP/source"
+          SDK_DIR=~/sdk SRC_DIR="$src" OUT_DIR="$GITHUB_WORKSPACE/out" DL_DIR=~/dl bash ci/build.sh
+
+      - name: 生成产物名称
+        id: name
+        env:
+          PLUGINS: ${{ needs.prepare.outputs.plugin }}
+        run: echo "name=${PLUGINS%% *}-${{ matrix.target.arch }}-openwrt-${{ matrix.version }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: nikki-concord-${{ matrix.arch }}-${{ matrix.branch }}
+          name: ${{ steps.name.outputs.name }}
           path: out/
           if-no-files-found: error
 
   release:
+    name: 发布
     needs: [prepare, build]
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-24.04
@@ -141,11 +220,12 @@ jobs:
         with:
           path: artifacts
 
-      - name: Publish
+      - name: 发布 Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event_name == 'push' && github.ref_name || format('build-{0}', github.run_number) }}
+          PLUGINS: ${{ needs.prepare.outputs.plugin }}
           CONCORD_TAG: ${{ needs.prepare.outputs.concord_tag }}
         run: |
           mkdir dist
@@ -153,5 +233,5 @@ jobs:
             tar -czf "dist/$(basename "$dir").tar.gz" -C "$dir" .
           done
           (cd dist && sha256sum ./*.tar.gz > SHA256SUMS)
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "Nikki Concord $TAG" \
-            --notes "Concord $CONCORD_TAG" dist/*
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$PLUGINS $TAG" \
+            --notes "${CONCORD_TAG:+Concord $CONCORD_TAG}" dist/*
