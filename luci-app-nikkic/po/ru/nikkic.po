@@ -1234,3 +1234,9 @@ msgstr "Через прокси ядра:"
 
 msgid "Direct request:"
 msgstr "Прямой запрос:"
+
+msgid "Compressing the core, this is slow on a router, do not power off."
+msgstr "Сжатие ядра, на роутере это долго, не выключайте."
+
+msgid "Writing to flash, do not power off the router."
+msgstr "Запись во флеш, не выключайте роутер."

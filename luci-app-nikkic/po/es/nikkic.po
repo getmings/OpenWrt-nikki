@@ -1235,3 +1235,9 @@ msgstr "A través del proxy del núcleo:"
 
 msgid "Direct request:"
 msgstr "Petición directa:"
+
+msgid "Compressing the core, this is slow on a router, do not power off."
+msgstr "Comprimiendo el núcleo, es lento en un router, no lo apague."
+
+msgid "Writing to flash, do not power off the router."
+msgstr "Escribiendo en la flash, no apague el router."

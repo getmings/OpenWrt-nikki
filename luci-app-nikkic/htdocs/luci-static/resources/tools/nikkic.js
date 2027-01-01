@@ -209,6 +209,8 @@ return baseclass.extend({
         const phases = {
             verify: _('Verifying…'),
             install: _('Installing, do not power off the router.'),
+            compress: _('Compressing the core, this is slow on a router, do not power off.'),
+            write: _('Writing to flash, do not power off the router.'),
             restart: _('Restarting the service…')
         };
         const mib = function (bytes) { return (bytes / 1048576).toFixed(1) + ' MiB'; };

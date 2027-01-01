@@ -40,19 +40,36 @@ extract() {
 	fi
 }
 
+# tell a waiting update page which step is running
+step() {
+	[ -n "$CORE_PROGRESS" ] && echo "$1||||" > "$CORE_PROGRESS"
+}
+
 # to_ram <executable>: every file is verified before the one in use is replaced
 to_ram() {
-	local source size hash gz_kb
+	local source size hash packed gz_size
 	source="$1"
 	size=$(wc -c < "$source")
 	hash=$(hash_of "$source")
 	mkdir -p "${CORE_GZ%/*}" "${CORE_RAM_BIN%/*}"
-	gz_kb=$(gzip -c "$source" | wc -c)
-	check_space "${CORE_GZ%/*}" "$gz_kb" "${CORE_RAM_BIN%/*}" "$size" || fail "$SPACE_ERROR"
-	gzip -c "$source" > "$CORE_GZ.new" && [ "$(gzip -dc "$CORE_GZ.new" | sha256sum | cut -d ' ' -f 1)" = "$hash" ] || {
-		rm -f "$CORE_GZ.new"
+	# compress once into RAM, then copy the result to flash: compressing is by far the slowest step
+	packed="$CORE_RAM_BIN.gz"
+	step compress
+	gzip -c "$source" > "$packed" || {
+		rm -f "$packed"
 		fail "Cannot compress the core."
 	}
+	gz_size=$(wc -c < "$packed")
+	check_space "${CORE_GZ%/*}" "$gz_size" "${CORE_RAM_BIN%/*}" "$size" || {
+		rm -f "$packed"
+		fail "$SPACE_ERROR"
+	}
+	step write
+	cp "$packed" "$CORE_GZ.new" && [ "$(gzip -dc "$CORE_GZ.new" | sha256sum | cut -d ' ' -f 1)" = "$hash" ] || {
+		rm -f "$packed" "$CORE_GZ.new"
+		fail "Cannot write the compressed core to flash."
+	}
+	rm -f "$packed"
 	cp "$source" "$CORE_RAM_BIN.new" && chmod 755 "$CORE_RAM_BIN.new" && [ "$(hash_of "$CORE_RAM_BIN.new")" = "$hash" ] || {
 		rm -f "$CORE_GZ.new" "$CORE_RAM_BIN.new"
 		fail "Cannot copy the core into RAM."

@@ -169,7 +169,9 @@ if "$CORE_BIN" --version > /dev/null 2>&1; then
 	cp "$CORE_BIN" "$work/previous" || fail "Cannot back up the current core."
 	previous="$work/previous"
 fi
-"$CORE_SH" install "$work/concord" 9>&- || fail "Cannot install the new core, the old one is kept."
+start=$(date +%s)
+CORE_PROGRESS="$progress" "$CORE_SH" install "$work/concord" 9>&- || fail "Cannot install the new core, the old one is kept."
+log "Core Update" "Installed in $(($(date +%s) - start)) s."
 
 if [ "$running" = 1 ]; then
 	set_progress restart

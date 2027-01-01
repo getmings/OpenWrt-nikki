@@ -1309,3 +1309,9 @@ msgstr "經核心代理："
 
 msgid "Direct request:"
 msgstr "直接請求："
+
+msgid "Compressing the core, this is slow on a router, do not power off."
+msgstr "正在壓縮核心（路由器上較慢），請勿斷電。"
+
+msgid "Writing to flash, do not power off the router."
+msgstr "正在寫入快閃記憶體，請勿斷電。"

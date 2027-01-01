@@ -1302,3 +1302,9 @@ msgstr ""
 
 msgid "Direct request:"
 msgstr ""
+
+msgid "Compressing the core, this is slow on a router, do not power off."
+msgstr ""
+
+msgid "Writing to flash, do not power off the router."
+msgstr ""
