@@ -97,3 +97,12 @@ prepare_files() {
 log() {
 	echo "[$(date "+%Y-%m-%d %H:%M:%S")] [$1] $2" >> "$APP_LOG_PATH"
 }
+
+# wait for a stopped core to exit, its file keeps its space until then
+wait_core_exit() {
+	local i=0
+	while pidof concord > /dev/null 2>&1 && [ "$i" -lt 10 ]; do
+		sleep 1
+		i=$((i + 1))
+	done
+}

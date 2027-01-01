@@ -1185,9 +1185,6 @@ msgstr ""
 msgid "Used for the accelerated choices in the address lists. Core version checks and downloads use it first, then GitHub."
 msgstr "Se usa en las opciones aceleradas de las listas de direcciones. El núcleo se comprueba y descarga primero con él y después desde GitHub."
 
-msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes."
-msgstr "El modo RAM guarda una copia comprimida en la memoria flash y la descomprime al iniciar. Ahorra flash y usa unos 40 MiB más de memoria. En ambos modos las actualizaciones se guardan en la flash."
-
 msgid "Already the latest version:"
 msgstr "Ya es la última versión:"
 
@@ -1247,3 +1244,45 @@ msgstr "Descarga directa"
 
 msgid "Not installed"
 msgstr "No instalado"
+
+msgid "Flash, uncompressed (recommended): the core runs from flash and uses the least memory."
+msgstr "Flash sin comprimir (recomendado): el núcleo se ejecuta desde la flash y usa menos memoria."
+
+msgid "Flash, compressed: only a compressed copy is on flash and it is unpacked into memory at start. Saves flash, uses more memory."
+msgstr "Flash comprimido: en la flash solo hay una copia comprimida que se descomprime en memoria al iniciar. Ahorra flash y usa más memoria."
+
+msgid "RAM, lost on reboot: the core is not written to flash and is downloaded again after a reboot, automatically when the plugin is enabled. Disabling and enabling the plugin needs no download."
+msgstr "RAM, se pierde al reiniciar: el núcleo no se escribe en la flash y se vuelve a descargar tras reiniciar, automáticamente si el complemento está activado. Desactivar y activar el complemento no requiere descarga."
+
+msgid "Flash, uncompressed (recommended)"
+msgstr "Flash sin comprimir (recomendado)"
+
+msgid "Flash, compressed"
+msgstr "Flash comprimido"
+
+msgid "RAM (lost on reboot)"
+msgstr "RAM (se pierde al reiniciar)"
+
+msgid "Core in Memory"
+msgstr "Núcleo en memoria"
+
+msgid "Clear Core from Memory"
+msgstr "Borrar el núcleo de la memoria"
+
+msgid "The core was removed from memory."
+msgstr "El núcleo se eliminó de la memoria."
+
+msgid "Stop the plugin first."
+msgstr "Detenga primero el complemento."
+
+msgid "Cannot clear the core."
+msgstr "No se puede borrar el núcleo."
+
+msgid "Stop the plugin first. Afterwards the core is downloaded again at the next start."
+msgstr "Detenga primero el complemento. Después, el núcleo se vuelve a descargar en el próximo inicio."
+
+msgid "Release Memory When Disabled"
+msgstr "Liberar memoria al desactivar"
+
+msgid "Disabling the plugin removes the unpacked core from memory. It is unpacked again when the plugin is enabled. When off, the core stays in memory until reboot."
+msgstr "Al desactivar el complemento se borra de la memoria el núcleo descomprimido; se descomprime de nuevo al activarlo. Si está desactivado, el núcleo permanece en memoria hasta reiniciar."

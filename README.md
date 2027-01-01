@@ -115,4 +115,4 @@ make package/luci-app-nikkic/compile V=s
 - TUN 拥塞控制选项、代理服务器 TCP 优先 IPv6
 - 内置离线 zashboard
 - 给核心打补丁实现 `/upgrade/ui`（面板内按钮可用；代价是必须自己编译 Rust）
-- 静态 musl 核心、压缩存放以省闪存
+- 静态 musl 核心；核心存储可选闪存（默认，不压缩）、闪存压缩、仅内存三种

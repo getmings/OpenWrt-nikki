@@ -1231,15 +1231,6 @@ msgstr ""
 msgid "Core Storage"
 msgstr ""
 
-msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes."
-msgstr ""
-
-msgid "RAM (memory)"
-msgstr ""
-
-msgid "Flash (storage)"
-msgstr ""
-
 msgid "Zashboard (CDN Fonts) - accelerated"
 msgstr ""
 
@@ -1313,4 +1304,46 @@ msgid "Direct download"
 msgstr ""
 
 msgid "Not installed"
+msgstr ""
+
+msgid "Flash, uncompressed (recommended): the core runs from flash and uses the least memory."
+msgstr ""
+
+msgid "Flash, compressed: only a compressed copy is on flash and it is unpacked into memory at start. Saves flash, uses more memory."
+msgstr ""
+
+msgid "RAM, lost on reboot: the core is not written to flash and is downloaded again after a reboot, automatically when the plugin is enabled. Disabling and enabling the plugin needs no download."
+msgstr ""
+
+msgid "Flash, uncompressed (recommended)"
+msgstr ""
+
+msgid "Flash, compressed"
+msgstr ""
+
+msgid "RAM (lost on reboot)"
+msgstr ""
+
+msgid "Core in Memory"
+msgstr ""
+
+msgid "Clear Core from Memory"
+msgstr ""
+
+msgid "The core was removed from memory."
+msgstr ""
+
+msgid "Stop the plugin first."
+msgstr ""
+
+msgid "Cannot clear the core."
+msgstr ""
+
+msgid "Stop the plugin first. Afterwards the core is downloaded again at the next start."
+msgstr ""
+
+msgid "Release Memory When Disabled"
+msgstr ""
+
+msgid "Disabling the plugin removes the unpacked core from memory. It is unpacked again when the plugin is enabled. When off, the core stays in memory until reboot."
 msgstr ""

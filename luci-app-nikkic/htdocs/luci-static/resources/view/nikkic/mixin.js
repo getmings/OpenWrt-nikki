@@ -127,39 +127,6 @@ return view.extend({
         o.value('0', _('Disable'));
         o.value('1', _('Enable'));
 
-        s.tab('tailscale', _('Tailscale'));
-
-        o = s.taboption('tailscale', form.ListValue, 'tailscale', _('Enable'), _('Needs a Concord release newer than v0.1.1+3. Older releases log a warning and run without Tailscale.'));
-        o.optional = true;
-        o.placeholder = _('Unmodified');
-        o.value('0', _('Disable'));
-        o.value('1', _('Enable'));
-
-        o = s.taboption('tailscale', form.Value, 'tailscale_hostname', _('Device Name'));
-        o.retain = true;
-        o.depends('tailscale', '1');
-
-        o = s.taboption('tailscale', form.Value, 'tailscale_auth_key', _('Auth Key'), _('Without a key, the core log shows a link to sign in with.'));
-        o.password = true;
-        o.retain = true;
-        o.depends('tailscale', '1');
-
-        o = s.taboption('tailscale', form.Value, 'tailscale_control_url', _('Control Server Url'));
-        o.retain = true;
-        o.depends('tailscale', '1');
-
-        o = s.taboption('tailscale', form.Value, 'tailscale_exit_node', _('Exit Node'));
-        o.retain = true;
-        o.depends('tailscale', '1');
-
-        o = s.taboption('tailscale', form.Flag, 'tailscale_accept_routes', _('Accept Routes'));
-        o.retain = true;
-        o.depends('tailscale', '1');
-
-        o = s.taboption('tailscale', form.Flag, 'tailscale_ephemeral', _('Ephemeral Node'));
-        o.retain = true;
-        o.depends('tailscale', '1');
-
         s.tab('inbound', _('Inbound Config'));
 
         o = s.taboption('inbound', form.ListValue, 'allow_lan', _('Allow Lan'));
@@ -605,6 +572,39 @@ return view.extend({
         o = s.taboption('geox', form.Value, 'geox_update_interval', _('GeoX Update Interval'));
         o.datatype = 'uinteger';
         o.placeholder = _('Unmodified');
+
+        s.tab('tailscale', _('Tailscale'));
+
+        o = s.taboption('tailscale', form.ListValue, 'tailscale', _('Enable'), _('Needs a Concord release newer than v0.1.1+3. Older releases log a warning and run without Tailscale.'));
+        o.optional = true;
+        o.placeholder = _('Unmodified');
+        o.value('0', _('Disable'));
+        o.value('1', _('Enable'));
+
+        o = s.taboption('tailscale', form.Value, 'tailscale_hostname', _('Device Name'));
+        o.retain = true;
+        o.depends('tailscale', '1');
+
+        o = s.taboption('tailscale', form.Value, 'tailscale_auth_key', _('Auth Key'), _('Without a key, the core log shows a link to sign in with.'));
+        o.password = true;
+        o.retain = true;
+        o.depends('tailscale', '1');
+
+        o = s.taboption('tailscale', form.Value, 'tailscale_control_url', _('Control Server Url'));
+        o.retain = true;
+        o.depends('tailscale', '1');
+
+        o = s.taboption('tailscale', form.Value, 'tailscale_exit_node', _('Exit Node'));
+        o.retain = true;
+        o.depends('tailscale', '1');
+
+        o = s.taboption('tailscale', form.Flag, 'tailscale_accept_routes', _('Accept Routes'));
+        o.retain = true;
+        o.depends('tailscale', '1');
+
+        o = s.taboption('tailscale', form.Flag, 'tailscale_ephemeral', _('Ephemeral Node'));
+        o.retain = true;
+        o.depends('tailscale', '1');
 
         s.tab('mixin_file_content', _('Mixin File Content'));
 

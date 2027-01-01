@@ -80,7 +80,9 @@ version="${file#concord-v}"
 version="${version%%-*}"
 tag="v$(printf '%s' "$version" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+)\.([0-9]+)$/\1+\2/')"
 
-installed=$("$CORE_SH" hash)
+# unpack and hash the compressed copy only when the record says it is the latest
+installed=$("$CORE_SH" recorded)
+[ "$installed" = "$expected" ] && installed=$("$CORE_SH" hash)
 
 if [ "$task" = "check_core" ]; then
 	if [ ! -e "$CORE_BIN" ] && [ ! -f "$CORE_GZ" ]; then
@@ -93,8 +95,6 @@ if [ "$task" = "check_core" ]; then
 		set_status "$task" "broken $tag"
 		exit 0
 	fi
-	# restore the copy in RAM if it was removed
-	"$CORE_SH" ensure 9>&-
 	if [ "$installed" = "$expected" ]; then
 		log "Core Update" "Already up to date: $tag."
 		set_status "$task" "latest $tag"
@@ -163,7 +163,8 @@ chmod 755 "$work/concord"
 running=0
 [ -f "$STARTED_FLAG_PATH" ] && running=1
 # a first install starts the service when it is enabled
-if [ ! -e "$CORE_BIN" ] && [ ! -f "$CORE_GZ" ] && [ "$(uci -q get nikkic.config.enabled)" = 1 ]; then
+# (a core that did not run counts as none; disabled compressed mode has nothing unpacked, and is not enabled)
+if [ "$(uci -q get nikkic.config.enabled)" = 1 ] && ! "$CORE_BIN" --version > /dev/null 2>&1; then
 	running=1
 fi
 
@@ -173,6 +174,7 @@ start=$(date +%s)
 CORE_STOP="$running" CORE_CONSUME=1 CORE_PROGRESS="$progress" "$CORE_SH" install "$work/concord" 9>&- || {
 	# bring the service back, it is still there when the install failed before the old core was removed
 	[ "$running" = 1 ] && /etc/init.d/nikkic restart 9>&-
+	[ "$(uci -q get nikkic.procd.core_storage)" != "tmpfs" ] && [ -x "$CORE_BIN" ] && [ -L "$CORE_BIN" ] && [ ! -f "$CORE_GZ" ] && fail "Cannot write the core to flash, it runs from RAM until reboot."
 	fail "Cannot install the new core, run the update again."
 }
 log "Core Update" "Installed in $(($(date +%s) - start)) s."

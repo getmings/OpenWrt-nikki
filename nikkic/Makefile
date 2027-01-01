@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nikkic
 PKG_VERSION:=2026.12.31
-PKG_RELEASE:=9
+PKG_RELEASE:=12
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -52,6 +52,7 @@ define Package/nikkic/install
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/core.sh $(1)/etc/nikkic/scripts/core.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/space.sh $(1)/etc/nikkic/scripts/space.sh
 	$(INSTALL_BIN) $(CURDIR)/files/scripts/update_core.sh $(1)/etc/nikkic/scripts/update_core.sh
+	$(INSTALL_BIN) $(CURDIR)/files/scripts/auto_core.sh $(1)/etc/nikkic/scripts/auto_core.sh
 	$(INSTALL_DATA) $(CURDIR)/files/scripts/adapt_dashboard.uc $(1)/etc/nikkic/scripts/adapt_dashboard.uc
 
 	$(INSTALL_DATA) $(CURDIR)/files/geosite_cn.mrs $(1)/etc/nikkic/nftables/geosite_cn.mrs

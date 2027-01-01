@@ -1184,9 +1184,6 @@ msgstr ""
 msgid "Used for the accelerated choices in the address lists. Core version checks and downloads use it first, then GitHub."
 msgstr "Используется для ускоренных вариантов в списках адресов. Проверка и загрузка ядра идут сначала через него, затем через GitHub."
 
-msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes."
-msgstr "В режиме ОЗУ во флеш-памяти хранится сжатая копия, которая распаковывается при запуске. Экономит флеш, требует примерно на 40 МиБ больше памяти. В обоих режимах обновления сохраняются во флеш."
-
 msgid "Already the latest version:"
 msgstr "Уже установлена последняя версия:"
 
@@ -1246,3 +1243,45 @@ msgstr "Прямая загрузка"
 
 msgid "Not installed"
 msgstr "Не установлено"
+
+msgid "Flash, uncompressed (recommended): the core runs from flash and uses the least memory."
+msgstr "Flash без сжатия (рекомендуется): ядро запускается из флеш-памяти и занимает меньше всего ОЗУ."
+
+msgid "Flash, compressed: only a compressed copy is on flash and it is unpacked into memory at start. Saves flash, uses more memory."
+msgstr "Flash со сжатием: во флеш-памяти хранится сжатая копия, при запуске она распаковывается в ОЗУ. Экономит флеш, расходует больше ОЗУ."
+
+msgid "RAM, lost on reboot: the core is not written to flash and is downloaded again after a reboot, automatically when the plugin is enabled. Disabling and enabling the plugin needs no download."
+msgstr "ОЗУ, теряется при перезагрузке: ядро не записывается во флеш и загружается заново после перезагрузки, автоматически, если плагин включён. Выключение и включение плагина не требует загрузки."
+
+msgid "Flash, uncompressed (recommended)"
+msgstr "Flash без сжатия (рекомендуется)"
+
+msgid "Flash, compressed"
+msgstr "Flash со сжатием"
+
+msgid "RAM (lost on reboot)"
+msgstr "ОЗУ (теряется при перезагрузке)"
+
+msgid "Core in Memory"
+msgstr "Ядро в ОЗУ"
+
+msgid "Clear Core from Memory"
+msgstr "Удалить ядро из ОЗУ"
+
+msgid "The core was removed from memory."
+msgstr "Ядро удалено из ОЗУ."
+
+msgid "Stop the plugin first."
+msgstr "Сначала остановите плагин."
+
+msgid "Cannot clear the core."
+msgstr "Не удалось удалить ядро."
+
+msgid "Stop the plugin first. Afterwards the core is downloaded again at the next start."
+msgstr "Сначала остановите плагин. После этого ядро будет загружено заново при следующем запуске."
+
+msgid "Release Memory When Disabled"
+msgstr "Освобождать память при выключении"
+
+msgid "Disabling the plugin removes the unpacked core from memory. It is unpacked again when the plugin is enabled. When off, the core stays in memory until reboot."
+msgstr "При выключении плагина распакованное ядро удаляется из памяти и распаковывается снова при включении. Если опция выключена, ядро остаётся в памяти до перезагрузки."

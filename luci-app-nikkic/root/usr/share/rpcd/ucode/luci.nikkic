@@ -123,6 +123,12 @@ const methods = {
 			return { phase: fields[0] ?? '', done: +(fields[1] || 0), total: +(fields[2] || 0), route: fields[3] ?? '', url: fields[4] ?? '' };
 		}
 	},
+	clear_core: {
+		call: function() {
+			const code = system('/etc/nikkic/scripts/core.sh clear');
+			return { success: code == 0, running: code == 3 };
+		}
+	},
 	get_identifiers: {
 		call: function() {
 			const users = filter(get_users(), (x) => x != '');

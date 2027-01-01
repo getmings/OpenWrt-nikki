@@ -264,6 +264,9 @@ set_missing nikkic.mixin.geoip_mmdb_url "https://github.com/MetaCubeX/meta-rules
 set_missing nikkic.procd.core_storage ram
 
 # commit
+# ram was renamed to compressed
+[ "$(uci -q get nikkic.procd.core_storage)" = "ram" ] && uci set nikkic.procd.core_storage=compressed
+
 uci commit nikkic
 
 # exit with 0

@@ -79,6 +79,12 @@ const callNikkicGetIdentifiers = rpc.declare({
     expect: { '': {} }
 });
 
+const callNikkicClearCore = rpc.declare({
+    object: 'luci.nikkic',
+    method: 'clear_core',
+    expect: { '': {} }
+});
+
 const callNikkicDebug = rpc.declare({
     object: 'luci.nikkic',
     method: 'debug',
@@ -291,6 +297,15 @@ return baseclass.extend({
                 E('button', { class: 'btn cbi-button-positive', click: install }, action)
             ])
         ]);
+    },
+
+    clearCore: async function () {
+        const result = await callNikkicClearCore();
+        if (result?.success) {
+            ui.addNotification(null, E('p', _('The core was removed from memory.')), 'info');
+        } else {
+            ui.addNotification(null, E('p', result?.running ? _('Stop the plugin first.') : _('Cannot clear the core.')), 'warning');
+        }
     },
 
     updateChinaIP: function () {

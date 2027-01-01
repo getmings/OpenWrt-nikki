@@ -1238,15 +1238,6 @@ msgstr "更新核心"
 msgid "Core Storage"
 msgstr "核心存储方式"
 
-msgid "RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes."
-msgstr "内存模式在闪存中保存压缩副本，启动时解压到内存。节省闪存，约多占用 40 MiB 内存。两种模式下更新都会写入闪存，重启不丢失。"
-
-msgid "RAM (memory)"
-msgstr "RAM（内存）"
-
-msgid "Flash (storage)"
-msgstr "Flash（闪存）"
-
 msgid "Zashboard (CDN Fonts) - accelerated"
 msgstr "Zashboard (CDN Fonts)（代理加速）"
 
@@ -1321,3 +1312,45 @@ msgstr "直连下载"
 
 msgid "Not installed"
 msgstr "未安装"
+
+msgid "Flash, uncompressed (recommended): the core runs from flash and uses the least memory."
+msgstr "闪存不压缩（推荐）：直接运行闪存中的核心，占用内存最少。"
+
+msgid "Flash, compressed: only a compressed copy is on flash and it is unpacked into memory at start. Saves flash, uses more memory."
+msgstr "闪存压缩：闪存只保存压缩副本，启动时解压到内存。节省闪存，多占内存。"
+
+msgid "RAM, lost on reboot: the core is not written to flash and is downloaded again after a reboot, automatically when the plugin is enabled. Disabling and enabling the plugin needs no download."
+msgstr "内存（重启丢失）：核心不写入闪存，重启路由器后需重新下载（插件启用时自动下载）。关闭再开启插件不需要下载。"
+
+msgid "Flash, uncompressed (recommended)"
+msgstr "闪存（不压缩，推荐）"
+
+msgid "Flash, compressed"
+msgstr "闪存（压缩核心）"
+
+msgid "RAM (lost on reboot)"
+msgstr "内存（重启丢失）"
+
+msgid "Core in Memory"
+msgstr "内存中的核心"
+
+msgid "Clear Core from Memory"
+msgstr "清空内存中的核心"
+
+msgid "The core was removed from memory."
+msgstr "已清空内存中的核心。"
+
+msgid "Stop the plugin first."
+msgstr "请先停止插件。"
+
+msgid "Cannot clear the core."
+msgstr "清空核心失败。"
+
+msgid "Stop the plugin first. Afterwards the core is downloaded again at the next start."
+msgstr "需先停止插件。清空后，下次启动时重新下载核心。"
+
+msgid "Release Memory When Disabled"
+msgstr "关闭插件时释放内存"
+
+msgid "Disabling the plugin removes the unpacked core from memory. It is unpacked again when the plugin is enabled. When off, the core stays in memory until reboot."
+msgstr "开启后，关闭插件时删除内存中解压的核心，下次启用插件时重新解压。关闭此项则核心保留在内存中，重启前无需再解压。"

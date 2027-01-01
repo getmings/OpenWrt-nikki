@@ -142,11 +142,29 @@ return view.extend({
         o = s.taboption('general', form.Flag, 'fast_reload', _('Fast Reload'));
         o.rmempty = false;
 
-        o = s.taboption('general', form.ListValue, 'core_storage', _('Core Storage'), _('RAM keeps a compressed copy on flash and unpacks it at start. It saves flash and uses about 40 MiB more memory. Updates are saved to flash in both modes.'));
-        o.value('ram', _('RAM (memory)'));
-        o.value('flash', _('Flash (storage)'));
-        o.default = 'ram';
+        o = s.taboption('general', form.ListValue, 'core_storage', _('Core Storage'), [
+            _('Flash, uncompressed (recommended): the core runs from flash and uses the least memory.'),
+            _('Flash, compressed: only a compressed copy is on flash and it is unpacked into memory at start. Saves flash, uses more memory.'),
+            _('RAM, lost on reboot: the core is not written to flash and is downloaded again after a reboot, automatically when the plugin is enabled. Disabling and enabling the plugin needs no download.')
+        ].join('<br />'));
+        o.value('flash', _('Flash, uncompressed (recommended)'));
+        o.value('compressed', _('Flash, compressed'));
+        o.value('tmpfs', _('RAM (lost on reboot)'));
+        o.default = 'flash';
         o.rmempty = false;
+
+        o = s.taboption('general', form.Flag, 'release_core', _('Release Memory When Disabled'), _('Disabling the plugin removes the unpacked core from memory. It is unpacked again when the plugin is enabled. When off, the core stays in memory until reboot.'));
+        o.rmempty = false;
+        o.retain = true;
+        o.depends('core_storage', 'compressed');
+
+        o = s.taboption('general', form.Button, '_clear_core', _('Core in Memory'), _('Stop the plugin first. Afterwards the core is downloaded again at the next start.'));
+        o.inputstyle = 'negative';
+        o.inputtitle = _('Clear Core from Memory');
+        o.depends('core_storage', 'tmpfs');
+        o.onclick = function () {
+            return nikkic.clearCore();
+        };
 
         s.tab('rlimit', _('RLIMIT Config'));
 
