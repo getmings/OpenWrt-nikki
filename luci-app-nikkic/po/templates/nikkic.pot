@@ -1297,14 +1297,20 @@ msgstr ""
 msgid "Downloading"
 msgstr ""
 
-msgid "Through the core proxy:"
-msgstr ""
-
-msgid "Direct request:"
-msgstr ""
-
 msgid "Compressing the core, this is slow on a router, do not power off."
 msgstr ""
 
 msgid "Writing to flash, do not power off the router."
+msgstr ""
+
+msgid "Downloading via GitHub accelerator"
+msgstr ""
+
+msgid "Downloading through the core proxy"
+msgstr ""
+
+msgid "Direct download"
+msgstr ""
+
+msgid "Not installed"
 msgstr ""

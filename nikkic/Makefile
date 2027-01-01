@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=nikkic
 PKG_VERSION:=2026.12.31
-PKG_RELEASE:=7
+PKG_RELEASE:=9
 
 PKG_LICENSE:=GPL3.0+
 PKG_MAINTAINER:=Joseph Mory <morytyann@gmail.com>
@@ -14,7 +14,7 @@ define Package/nikkic
   CATEGORY:=Network
   TITLE:=Transparent Proxy with Concord on OpenWrt.
   URL:=https://github.com/nikkinikki-org
-  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip +concord
+  DEPENDS:=+ca-bundle +curl +yq firewall4 +ip-full +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip +libstdcpp
 endef
 
 define Package/nikkic/conffiles
@@ -78,9 +78,14 @@ endef
 
 define Package/nikkic/prerm
 #!/bin/sh
-# leave the concord package with a real executable again
 if [ -z $${IPKG_INSTROOT} ] && [ "$$PKG_UPGRADE" != 1 ]; then
-	/etc/nikkic/scripts/core.sh flash
+	if [ -f /lib/apk/packages/concord.list ] || [ -f /usr/lib/opkg/info/concord.list ]; then
+		# leave the concord package with a real executable again
+		/etc/nikkic/scripts/core.sh flash
+	else
+		# the core was downloaded by nikkic, remove it together with nikkic
+		rm -rf /usr/bin/concord /usr/libexec/nikkic /var/run/nikkic/core
+	fi
 fi
 exit 0
 endef

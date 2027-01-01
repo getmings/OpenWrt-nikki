@@ -50,7 +50,7 @@ return view.extend({
         o = s.option(form.Value, '_core_version', _('Core Version'));
         o.readonly = true;
         o.load = function () {
-            return coreVersion;
+            return coreVersion || _('Not installed');
         };
         o.write = function () { };
 

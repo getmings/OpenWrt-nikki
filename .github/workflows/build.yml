@@ -38,6 +38,10 @@ on:
         description: 同时编译依赖（C/Go/Rust 插件需要时勾选）
         type: boolean
         default: false
+      with_concord:
+        description: 同时编译打包 concord 核心包（不勾选则在 LuCI 里下载核心）
+        type: boolean
+        default: false
       concord_tag:
         description: Concord 核心版本，如 v0.1.1+3（留空取最新）
         type: string
@@ -75,10 +79,12 @@ jobs:
       - id: matrix
         env:
           PLUGIN: ${{ inputs.plugin || env.DEFAULT_PLUGIN }}
+          WITH_CONCORD: ${{ inputs.with_concord }}
           ARCH: ${{ inputs.arch || '全部' }}
           VERSION: ${{ inputs.version || '全部' }}
         run: |
           [[ "$PLUGIN" =~ ^[A-Za-z0-9._+\ -]+$ ]] || { echo "::error::Invalid package name"; exit 1; }
+          [ "$WITH_CONCORD" != true ] || PLUGIN="$PLUGIN concord"
           echo "plugin=$PLUGIN" >> "$GITHUB_OUTPUT"
           # flags: any ARMv8 core runs a53 and generic code, a76 code needs ARMv8.2
           matrix=$(jq -cn --arg arch "$ARCH" --arg version "$VERSION" '{
@@ -95,7 +101,7 @@ jobs:
 
       # looked up once so that every architecture gets the same core
       - id: concord
-        if: ${{ !inputs.source }}
+        if: ${{ !inputs.source && inputs.with_concord }}
         env:
           REQUESTED: ${{ inputs.concord_tag }}
         run: |

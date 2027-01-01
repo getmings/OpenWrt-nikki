@@ -233,7 +233,9 @@ return baseclass.extend({
                     bar.setAttribute('title', '100%');
                 }
                 if (p.url) {
-                    link.textContent = `${p.route === 'proxy' ? _('Through the core proxy:') : _('Direct request:')} ${p.url}`;
+                    const way = p.route === 'mirror' ? _('Downloading via GitHub accelerator')
+                        : p.route === 'proxy' ? _('Downloading through the core proxy') : _('Direct download');
+                    link.textContent = `${way} ${p.url}`;
                 }
             });
             box?.remove();
@@ -251,7 +253,7 @@ return baseclass.extend({
 
         const status = await this.waitTask('check_core');
         const [state, latest, current] = status.split(' ');
-        if (!['available', 'latest', 'broken'].includes(state)) {
+        if (!['available', 'latest', 'broken', 'missing'].includes(state)) {
             this.notifyTask(status);
             return;
         }
@@ -263,6 +265,11 @@ return baseclass.extend({
                 window.setTimeout(function () { window.location.reload(); }, 5000);
             }
         };
+
+        // nothing to lose without a core, download right away
+        if (state === 'missing') {
+            return install();
+        }
 
         let title = _('New core version available');
         let lines = [`${_('Installed:')} ${current}`, `${_('Latest:')} ${latest}`];

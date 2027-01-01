@@ -59,7 +59,7 @@ start_service() {
 	log "App" "Start."
 	# check if executable
 	if [ ! -x $PROG ]; then
-		log "App" "Core is not executable."
+		log "App" "Core is missing or not executable, use Update Core to download it."
 		log "App" "Exit."
 		return
 	fi

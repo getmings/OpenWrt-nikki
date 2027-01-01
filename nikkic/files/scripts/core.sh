@@ -45,7 +45,28 @@ step() {
 	[ -n "$CORE_PROGRESS" ] && echo "$1||||" > "$CORE_PROGRESS"
 }
 
-# to_ram <executable>: every file is verified before the one in use is replaced
+# bytes that removing a file gives back, a file that is part of the firmware gives none
+freed() {
+	if [ -f "$1" ] && [ ! -L "$1" ] && [ ! -e "/rom$1" ]; then wc -c < "$1"; else echo 0; fi
+}
+
+# flash never holds an old and a new core: the old one goes before the new one is written
+# CORE_STOP=1 stops the service first, a running program keeps its space
+remove_old() {
+	if [ "$CORE_STOP" = 1 ]; then
+		/etc/init.d/nikkic stop 8>&-
+		local i=0
+		while pidof concord > /dev/null 2>&1 && [ "$i" -lt 10 ]; do
+			sleep 1
+			i=$((i + 1))
+		done
+	fi
+	rm -f "$CORE_BIN" "$CORE_GZ" "$CORE_GZ.sha256" "$CORE_GZ.size" "$CORE_GZ.version" "$CORE_RAM_BIN"
+	sync
+}
+
+# to_ram <executable>
+# CORE_CONSUME=1 drops the source once it is compressed, to save RAM
 to_ram() {
 	local source size hash packed gz_size
 	source="$1"
@@ -59,42 +80,44 @@ to_ram() {
 		rm -f "$packed"
 		fail "Cannot compress the core."
 	}
+	[ "$CORE_CONSUME" = 1 ] && rm -f "$source"
 	gz_size=$(wc -c < "$packed")
-	check_space "${CORE_GZ%/*}" "$gz_size" "${CORE_RAM_BIN%/*}" "$size" || {
+	# checked before anything is removed, counting what the old core gives back
+	check_space "${CORE_GZ%/*}" "$gz_size" "${CORE_GZ%/*}" "-$(freed "$CORE_GZ")" "${CORE_GZ%/*}" "-$(freed "$CORE_BIN")" \
+		"${CORE_RAM_BIN%/*}" "$size" "${CORE_RAM_BIN%/*}" "-$(freed "$CORE_RAM_BIN")" || {
 		rm -f "$packed"
 		fail "$SPACE_ERROR"
 	}
 	step write
-	cp "$packed" "$CORE_GZ.new" && [ "$(gzip -dc "$CORE_GZ.new" | sha256sum | cut -d ' ' -f 1)" = "$hash" ] || {
-		rm -f "$packed" "$CORE_GZ.new"
-		fail "Cannot write the compressed core to flash."
+	remove_old
+	# unpack what was written to flash and run it
+	cp "$packed" "$CORE_GZ" && gzip -dc "$CORE_GZ" > "$CORE_RAM_BIN" && chmod 755 "$CORE_RAM_BIN" && "$CORE_RAM_BIN" --version > "$CORE_GZ.version" 2>/dev/null || {
+		rm -f "$packed" "$CORE_GZ" "$CORE_GZ.version" "$CORE_RAM_BIN"
+		fail "The core written to flash does not run."
 	}
 	rm -f "$packed"
-	cp "$source" "$CORE_RAM_BIN.new" && chmod 755 "$CORE_RAM_BIN.new" && [ "$(hash_of "$CORE_RAM_BIN.new")" = "$hash" ] || {
-		rm -f "$CORE_GZ.new" "$CORE_RAM_BIN.new"
-		fail "Cannot copy the core into RAM."
-	}
-	"$CORE_RAM_BIN.new" --version > "$CORE_GZ.version.new" 2>/dev/null
-	mv -f "$CORE_GZ.new" "$CORE_GZ"
-	mv -f "$CORE_GZ.version.new" "$CORE_GZ.version"
 	echo "$hash" > "$CORE_GZ.sha256"
 	echo "$size" > "$CORE_GZ.size"
-	mv -f "$CORE_RAM_BIN.new" "$CORE_RAM_BIN"
-	ln -s -f "$CORE_RAM_BIN" "$CORE_BIN.new" && mv -f "$CORE_BIN.new" "$CORE_BIN" || fail "Cannot link the core."
+	ln -s -f "$CORE_RAM_BIN" "$CORE_BIN" || fail "Cannot link the core."
 }
 
-# to_flash <executable>
+# to_flash <executable>, the source has to be in RAM
 to_flash() {
-	local source hash
+	local source
 	source="$1"
-	hash=$(hash_of "$source")
-	check_space "${CORE_BIN%/*}" "$(wc -c < "$source")" || fail "$SPACE_ERROR"
-	cp "$source" "$CORE_BIN.new" && chmod 755 "$CORE_BIN.new" && [ "$(hash_of "$CORE_BIN.new")" = "$hash" ] || {
-		rm -f "$CORE_BIN.new"
-		fail "Cannot write the core to flash."
+	check_space "${CORE_BIN%/*}" "$(wc -c < "$source")" "${CORE_BIN%/*}" "-$(freed "$CORE_BIN")" "${CORE_BIN%/*}" "-$(freed "$CORE_GZ")" || fail "$SPACE_ERROR"
+	step write
+	# the source may be the copy in RAM that remove_old deletes
+	if [ "$source" = "$CORE_RAM_BIN" ]; then
+		mv -f "$source" "$source.keep" || fail "Cannot keep the core in RAM."
+		source="$source.keep"
+	fi
+	remove_old
+	cp "$source" "$CORE_BIN" && chmod 755 "$CORE_BIN" && "$CORE_BIN" --version > /dev/null 2>&1 || {
+		rm -f "$CORE_BIN"
+		fail "The core written to flash does not run."
 	}
-	mv -f "$CORE_BIN.new" "$CORE_BIN"
-	rm -f "$CORE_GZ" "$CORE_GZ.sha256" "$CORE_GZ.size" "$CORE_GZ.version" "$CORE_RAM_BIN"
+	rm -f "$CORE_RAM_BIN.keep"
 }
 
 configured_mode() {

@@ -14,6 +14,7 @@ Actions -> build -> Run workflow：
 | arch | 全部 / x86_64 / aarch64_cortex-a53 / a73 / a76 / generic |
 | version | 全部 / 25.12（apk）/ 24.10（ipk） |
 | build_deps | 同时编译依赖。C/Go/Rust 插件按需勾选，nikkic 不需要 |
+| with_concord | 默认不勾选；勾选后额外编译 concord 核心包 |
 | concord_tag | 留空取最新版 |
 | publish | 发布到 Release |
 
@@ -46,6 +47,7 @@ make menuconfig          # 选 LuCI -> Applications -> luci-app-nikkic
 make package/luci-app-nikkic/compile V=s
 ```
 
+- `concord` 包是可选的，`nikkic` 不依赖它。不装时在 LuCI 点“更新核心”下载。
 - `concord` 不编译源码：构建时查询上游最新 release，下载官方 musl 二进制，用同一 release 的 SHA256SUMS 校验。
 - 固定版本：加参数 `CONCORD_TAG=v0.1.1+3`。“自动最新”指重新编译时取最新版，路由器上已装的核心不会自己升级。
 - 上游新版本如果改了命令行、发布文件名或日志文字，仍可能需要适配。
@@ -55,7 +57,7 @@ make package/luci-app-nikkic/compile V=s
 `nikkic` 是独立的插件，不会读取或覆盖原版 nikki 的配置。
 
 1. 停止并禁用原版：`/etc/init.d/nikki stop && /etc/init.d/nikki disable`。之前装过 nikki-concord 分支旧包的，卸载旧包前先备份 `/etc/config/nikki` 和 `/etc/nikki`。
-2. 安装 `concord`、`nikkic`、`luci-app-nikkic`，然后 `/etc/init.d/rpcd restart`，浏览器强制刷新。
+2. 安装 `nikkic`、`luci-app-nikkic`（`concord` 可选），然后 `/etc/init.d/rpcd restart`，浏览器强制刷新。
 3. 订阅、配置文件需要在新插件里重新添加。
 
 两者默认端口、fwmark、路由表、cgroup ID 相同，**不要同时启用**。

@@ -2,7 +2,8 @@
 
 # install the latest upstream release of the original concord core
 # usage: update_core.sh [check|force]
-#   check only reports: "latest <tag>", "available <tag> <current version>" or "broken <tag>"
+#   check only reports: "latest <tag>", "available <tag> <current version>",
+#   "missing <tag>" or "broken <tag>"
 #   force installs even when the core is already up to date
 
 . "$IPKG_INSTROOT/etc/nikkic/scripts/include.sh"
@@ -82,6 +83,11 @@ tag="v$(printf '%s' "$version" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+)\.([0-9]+)$/
 installed=$("$CORE_SH" hash)
 
 if [ "$task" = "check_core" ]; then
+	if [ ! -e "$CORE_BIN" ] && [ ! -f "$CORE_GZ" ]; then
+		log "Core Update" "No core installed, latest release: $tag."
+		set_status "$task" "missing $tag"
+		exit 0
+	fi
 	if [ -z "$installed" ]; then
 		log "Core Update" "The installed core is missing or damaged, latest release: $tag."
 		set_status "$task" "broken $tag"
@@ -106,9 +112,6 @@ if [ "$task" = "update_core" ] && [ "$installed" = "$expected" ]; then
 	exit 0
 fi
 
-# a damaged core must not stand in the way of installing a good one
-"$CORE_SH" apply 9>&- || log "Core Update" "The current core cannot be prepared, installing a new one."
-
 check_space "$work" 67108864 || fail "$SPACE_ERROR"
 log "Core Update" "Download: $tag"
 url="$RELEASES/download/$(printf '%s' "$tag" | sed 's/+/%2B/g')/$file"
@@ -123,7 +126,7 @@ announced_size() {
 
 # fetch_core <prefix>: the download counts only if it matches the checksum
 fetch_core() {
-	local link pid start size route
+	local link pid start size route shown
 	link="$1$url"
 	rm -f "$work/concord" "$work/headers" "$work/route"
 	log "Core Update" "Download link: $link"
@@ -132,14 +135,18 @@ fetch_core() {
 	pid=$!
 	while kill -0 "$pid" 2>/dev/null; do
 		size=$(cat "$work/concord" 2>/dev/null | wc -c)
-		set_progress download "${size:-0}" "$(announced_size)" "$(cat "$work/route" 2>/dev/null)" "$link"
+		# the page names the way and shows the plain github link, without the accelerator prefix
+		shown=$(cat "$work/route" 2>/dev/null)
+		[ -n "$1" ] && shown="mirror"
+		set_progress download "${size:-0}" "$(announced_size)" "$shown" "$url"
 		sleep 1
 	done
 	wait "$pid" || { log "Core Update" "Download from this link failed."; return 1; }
 	size=$(wc -c < "$work/concord")
 	route=$(cat "$work/route" 2>/dev/null)
 	log "Core Update" "Downloaded $((size / 1024)) KiB in $(($(date +%s) - start)) s ($route)."
-	set_progress verify "$size" "$size" "$route" "$link"
+	[ -n "$1" ] && route="mirror"
+	set_progress verify "$size" "$size" "$route" "$url"
 	[ "$(sha256sum "$work/concord" | cut -d ' ' -f 1)" = "$expected" ] && return 0
 	log "Core Update" "Checksum mismatch."
 	return 1
@@ -153,36 +160,26 @@ elif ! fetch_core ""; then
 fi
 chmod 755 "$work/concord"
 "$work/concord" --version > /dev/null 2>&1 || fail "The new core does not run on this system."
-if [ -f "$RUN_PROFILE_PATH" ]; then
-	"$work/concord" -t -c "$RUN_PROFILE_PATH" >> "$CORE_LOG_PATH" 2>&1 || fail "The new core rejects the current profile, see the core log."
-fi
-
 running=0
 [ -f "$STARTED_FLAG_PATH" ] && running=1
+# a first install starts the service when it is enabled
+if [ ! -e "$CORE_BIN" ] && [ ! -f "$CORE_GZ" ] && [ "$(uci -q get nikkic.config.enabled)" = 1 ]; then
+	running=1
+fi
 
 set_progress install
 
-# keep a working old core in RAM until the new one is known to start
-previous=""
-if "$CORE_BIN" --version > /dev/null 2>&1; then
-	check_space "$work" "$(wc -c < "$CORE_BIN")" || fail "$SPACE_ERROR"
-	cp "$CORE_BIN" "$work/previous" || fail "Cannot back up the current core."
-	previous="$work/previous"
-fi
 start=$(date +%s)
-CORE_PROGRESS="$progress" "$CORE_SH" install "$work/concord" 9>&- || fail "Cannot install the new core, the old one is kept."
+CORE_STOP="$running" CORE_CONSUME=1 CORE_PROGRESS="$progress" "$CORE_SH" install "$work/concord" 9>&- || {
+	# bring the service back, it is still there when the install failed before the old core was removed
+	[ "$running" = 1 ] && /etc/init.d/nikkic restart 9>&-
+	fail "Cannot install the new core, run the update again."
+}
 log "Core Update" "Installed in $(($(date +%s) - start)) s."
 
 if [ "$running" = 1 ]; then
 	set_progress restart
 	/etc/init.d/nikkic restart 9>&-
-	sleep 5
-	if ! pidof concord > /dev/null; then
-		[ -n "$previous" ] || fail "The new core did not stay running, there was no old core to restore."
-		"$CORE_SH" install "$previous" 9>&-
-		/etc/init.d/nikkic restart 9>&-
-		fail "The new core did not stay running, the old one is restored."
-	fi
 fi
 
 log "Core Update" "Update successful: $tag."
